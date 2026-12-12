@@ -38,6 +38,102 @@
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(12px);
         }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f7f8fa; color: #263248; font-family: Inter, Arial, sans-serif; }
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+        .hidden { display: none; }
+        .flex { display: flex; }
+        .grid { display: grid; }
+        #auth-screen {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: 24px; background: linear-gradient(135deg, #101a31, #172f59 58%, #1a7663);
+        }
+        #auth-screen > div:last-child {
+            width: min(100%, 1000px); display: grid; grid-template-columns: 0.9fr 1.1fr;
+            border: 1px solid #33415c; border-radius: 20px; overflow: hidden;
+            background: #111827; box-shadow: 0 24px 80px #07111f80;
+        }
+        #auth-screen > div:last-child > div:first-child {
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 38px; color: white; background: linear-gradient(160deg, #155eef, #164cbb);
+        }
+        #auth-screen > div:last-child > div:last-child { padding: 42px; color: #e5e7eb; }
+        #auth-screen input { width: 100%; padding: 12px 14px; border: 1px solid #364152; border-radius: 9px; background: #0b1220; color: white; }
+        #auth-screen button[type="submit"] { padding: 13px; border: 0; border-radius: 9px; background: #1762ef; color: white; font-weight: 700; }
+        #app-shell { display: none; background: #f7f8fa; }
+        #app-shell.flex { display: flex !important; }
+        #app-shell { background: #f4f6f8; }
+        #sidebar { position: relative; inset: auto; width: 224px; height: 100vh; flex: 0 0 224px; display: flex; flex-direction: column; transform: none !important; background: #202942; border-color: #202942; }
+        #sidebar-brand { min-height: 46px; background: #185ce5; border-color: #185ce5; }
+        #sidebar nav { flex: 1; overflow-y: auto; padding: 14px 8px; }
+        #sidebar nav p { margin: 14px 8px 8px; color: #aab6cb; font-size: 10px; }
+        #sidebar .nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 3px; padding: 9px 12px; color: #eef2ff; text-align: left; background: transparent; font-size: 13px; }
+        #sidebar .nav-btn:hover { background: #2d3956; }
+        #sidebar .nav-btn.bg-blue-600 { background: #2d3956; border-left: 3px solid #25b366; padding-left: 9px; }
+        #workspace-top-strip { min-height: 44px; background: #20a85f; }
+        #sidebar + div { display: flex; flex: 1; flex-direction: column; min-width: 0; height: 100vh; }
+        #workspace-header { min-height: 56px; display: flex; align-items: center; justify-content: space-between; }
+        #workspace-header > div { display: flex; align-items: center; gap: 12px; }
+        #workspace-header h2 { margin: 0; font-size: 19px; }
+        #workspace-top-strip { display: flex; align-items: center; justify-content: space-between; }
+        #sidebar-brand { display: flex; align-items: center; justify-content: space-between; }
+        #sidebar-brand > div:first-child { display: flex; align-items: center; gap: 10px; }
+        #sidebar-brand .text-blue-400 { color: #dbeafe; }
+        #sidebar > div:last-child { padding: 14px; border-top: 1px solid #35415a; background: #1b2439; }
+        #sidebar > div:last-child > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        #sidebar > div:last-child > div > div { display: flex; align-items: center; gap: 10px; }
+        #sidebar > div:last-child p { color: #eef2ff; margin: 3px 0; }
+        #sidebar button:hover { filter: brightness(1.06); }
+        #workspace-header button { border: 1px solid #dce1e8; border-radius: 5px; background: white; color: #4b5563; padding: 8px 11px; }
+        #workspace-header #header-add-order-btn, #workspace-header #header-add-product-btn { border: 0; color: white; background: #1762ef; }
+        #app-main { flex: 1; overflow: auto; padding: 10px 12px; background: #f7f8fa; }
+        #tab-orders { min-width: 0; }
+        #tab-orders:not(.hidden) { display: block; }
+        #tab-orders > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        #tab-orders input, #tab-orders select { min-height: 36px; border: 1px solid #d8dde5; border-radius: 5px; background: white; padding: 7px 10px; color: #566174; }
+        #tab-orders input[type="search"] { width: 100%; }
+        #tab-orders > div:first-child > div { flex: 1 1 200px; }
+        #tab-orders > div:first-child select { max-width: 180px; }
+        #tab-orders > div:first-child button { min-height: 36px; padding: 7px 12px; border: 1px solid #d8dde5; border-radius: 5px; background: white; }
+        #tab-orders > div:nth-child(2) { border: 1px solid #dfe3e8; border-radius: 5px; background: white; overflow: hidden; }
+        #tab-orders > div:nth-child(2) > div:last-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid #e1e4e8; }
+        #tab-orders > div:nth-child(2) > div:last-child > div { display: flex; align-items: center; gap: 8px; }
+        #orders-table { width: 100%; color: #4b5563; }
+        #orders-table { border-collapse: collapse; }
+        #orders-table th, #orders-table td { border-right: 1px solid #e1e4e8; }
+        #orders-table th:last-child, #orders-table td:last-child { border-right: 0; }
+        #orders-table th { height: 46px; background: #fff; color: #4b5563; font-weight: 600; white-space: nowrap; }
+        #orders-table td { height: 50px; }
+        #orders-tbody tr:hover { background: #f8fafc; }
+        #orders-tbody td { padding: 8px 10px; border-bottom: 1px solid #e1e4e8; }
+        #orders-tbody td[colspan] { color: #798397; line-height: 1.7; }
+        .order-status { min-width: 108px; }
+        #order-modal.flex { display: flex !important; }
+        #order-modal > div { margin: auto; }
+        #order-modal input { width: 100%; border: 1px solid #d7dce4; border-radius: 5px; padding: 10px; }
+        #order-modal form { padding: 20px; }
+        #order-modal h3, #order-modal p { margin: 0; }
+        #toast-container { position: fixed; top: 16px; right: 16px; z-index: 100; }
+        #sidebar-backdrop { display: none; }
+        @media (max-width: 1023px) {
+            #sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; width: 264px; height: 100vh; transform: translateX(0) !important; }
+            #sidebar.-translate-x-full { transform: translateX(-100%) !important; }
+            #sidebar-backdrop:not(.hidden) { display: block; }
+            #sidebar + div { width: 100%; }
+        }
+        @media (max-width: 1023px) {
+            #auth-screen > div:last-child > div:first-child { padding: 28px; }
+            #auth-screen > div:last-child > div:last-child { padding: 30px; }
+        }
+        @media (max-width: 680px) {
+            #auth-screen > div:last-child { grid-template-columns: 1fr; }
+            #auth-screen > div:last-child > div:first-child { display: none; }
+            #workspace-header { padding: 8px 12px; gap: 8px; }
+            #workspace-header > div:last-child { gap: 5px; }
+            #workspace-header button { padding: 8px; }
+            #tab-orders > div:first-child select { max-width: none; flex: 1 1 130px; }
+        }
         @media print {
             body * {
                 visibility: hidden;
@@ -203,7 +299,7 @@
         <!-- Dark Enterprise Sidebar -->
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-200 ease-in-out flex flex-col border-r border-slate-800">
             <!-- Brand -->
-            <div class="h-16 px-6 bg-slate-950 border-b border-slate-800/80 flex items-center justify-between">
+            <div id="sidebar-brand" class="h-16 px-4 bg-slate-950 border-b border-slate-800/80 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-blue-600/30">
                         <i class="fa-solid fa-faucet-drip text-base"></i>
@@ -220,38 +316,45 @@
 
             <!-- Navigation Menu -->
             <nav class="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto">
-                <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Asosiy Bo'limlar</p>
+                <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Ish stoli</p>
 
-                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl bg-blue-600 text-white transition">
-                    <i class="fa-solid fa-chart-line w-5 text-center"></i>
-                    <span>Boshqaruv Paneli</span>
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                    <span>Bosh sahifa</span>
                 </button>
 
+                <p class="px-3 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Savdo va ombor</p>
+                <button onclick="switchTab('orders')" id="nav-orders" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl bg-blue-600 text-white transition">
+                    <i class="fa-solid fa-file-invoice w-5 text-center"></i>
+                    <span>Buyurtmalar</span>
+                    <span id="orders-nav-count" class="ml-auto text-[10px] bg-white/15 px-1.5 py-0.5 rounded-full">0</span>
+                </button>
                 <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                    <i class="fa-solid fa-warehouse w-5 text-center"></i>
-                    <span>Santexnika Ombori</span>
+                    <i class="fa-solid fa-boxes-stacked w-5 text-center"></i>
+                    <span>Mahsulotlar</span>
                 </button>
 
                 <button onclick="switchTab('operations')" id="nav-operations" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                    <i class="fa-solid fa-right-left w-5 text-center"></i>
-                    <span>Kirim / Chiqim Operatsiya</span>
+                    <i class="fa-solid fa-warehouse w-5 text-center"></i>
+                    <span>Ombor harakati</span>
                 </button>
 
+                <p class="px-3 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Servis</p>
                 <button onclick="switchTab('objects')" id="nav-objects" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
                     <i class="fa-solid fa-helmet-safety w-5 text-center"></i>
-                    <span>Servis Ustalari & Ob'ektlar</span>
+                    <span>Domlar va ustalar</span>
                 </button>
 
-                <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Vositalar va Admin</p>
+                <p class="px-3 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Boshqaruv</p>
 
                 <button onclick="switchTab('labels')" id="nav-labels" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
                     <i class="fa-solid fa-barcode w-5 text-center"></i>
-                    <span>Shtrix-kod & Etiketka</span>
+                    <span>Etiketkalar</span>
                 </button>
 
                 <button onclick="switchTab('users')" id="nav-users" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
                     <i class="fa-solid fa-users-gear w-5 text-center"></i>
-                    <span>Hodimlar & Login-Parollar</span>
+                    <span>Xodimlar</span>
                 </button>
             </nav>
 
@@ -276,8 +379,19 @@
 
         <!-- Right Main Workspace -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <div id="workspace-top-strip" class="px-4 sm:px-6 flex items-center justify-between text-white text-xs shrink-0">
+                <div class="flex items-center gap-2 font-semibold">
+                    <i class="fa-solid fa-star text-amber-200"></i>
+                    <span>Exclusive House Servic</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="hidden sm:inline-flex items-center gap-2"><i class="fa-solid fa-circle text-[7px] text-emerald-100"></i> Tizim faol</span>
+                    <span id="topbar-user" class="font-semibold"></span>
+                    <button onclick="logoutUser()" class="hover:bg-white/15 rounded px-2 py-1" title="Chiqish"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+                </div>
+            </div>
             <!-- Top Header Bar -->
-            <header class="h-16 bg-white border-b border-slate-200/90 px-4 sm:px-6 flex items-center justify-between z-20 shrink-0">
+            <header id="workspace-header" class="h-16 bg-white border-b border-slate-200/90 px-4 sm:px-6 flex items-center justify-between z-20 shrink-0">
                 <div class="flex items-center gap-3">
                     <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
                         <i class="fa-solid fa-bars text-lg"></i>
@@ -289,15 +403,15 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <button onclick="resetToImportedSeed()" class="hidden xl:flex items-center gap-2 px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold rounded-xl transition" title="Mahsulotlar, domlar va operatsiyalarni tozalash">
-                        <i class="fa-solid fa-rotate-right text-amber-600"></i>
-                        <span>Ma'lumotlarni Tozalash</span>
-                    </button>
-                    <button onclick="exportInventoryCSV()" class="hidden md:flex items-center gap-2 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
+                    <button id="header-export-btn" onclick="exportInventoryCSV()" class="hidden md:flex items-center gap-2 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
                         <i class="fa-solid fa-file-excel text-emerald-600"></i>
                         <span>Excel Yuklash</span>
                     </button>
-                    <button id="header-add-product-btn" onclick="openProductModal()" class="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">
+                    <button id="header-add-order-btn" onclick="openOrderModal()" class="hidden items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-md transition">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Yangi buyurtma</span>
+                    </button>
+                    <button id="header-add-product-btn" onclick="openProductModal()" class="hidden items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-md transition">
                         <i class="fa-solid fa-plus"></i>
                         <span>Yangi Mahsulot</span>
                     </button>
@@ -309,7 +423,66 @@
             </header>
 
             <!-- Scrollable Content Canvas -->
-            <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+            <main id="app-main" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+                <!-- ==================== ORDERS ==================== -->
+                <section id="tab-orders" class="tab-view hidden space-y-3">
+                    <div class="flex flex-col lg:flex-row lg:items-center gap-2 bg-white p-2.5 border border-slate-200 rounded-md">
+                        <div class="relative flex-1 min-w-[180px]">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input id="orders-search" type="search" oninput="renderOrders()" placeholder="Buyurtma yoki mijozni izlash" class="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-md text-sm outline-none focus:border-blue-500">
+                        </div>
+                        <input id="orders-filter-date" type="date" onchange="renderOrders()" class="px-3 py-2 border border-slate-200 rounded-md text-sm text-slate-600">
+                        <select id="orders-filter-owner" onchange="renderOrders()" class="px-3 py-2 border border-slate-200 rounded-md text-sm text-slate-600"><option value="">Barcha mas'ullar</option></select>
+                        <select id="orders-filter-warehouse" onchange="renderOrders()" class="px-3 py-2 border border-slate-200 rounded-md text-sm text-slate-600"><option value="">Barcha omborlar</option></select>
+                        <select id="orders-filter-territory" onchange="renderOrders()" class="px-3 py-2 border border-slate-200 rounded-md text-sm text-slate-600"><option value="">Barcha hududlar</option></select>
+                        <button onclick="clearOrderFilters()" class="px-3 py-2 border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50" title="Filtrlarni tozalash"><i class="fa-solid fa-filter-circle-xmark"></i></button>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-md overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table id="orders-table" class="w-full min-w-[1120px] text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="border-b border-slate-200">
+                                        <th class="w-10 px-3 text-center"><input type="checkbox" aria-label="Barcha buyurtmalarni belgilash"></th>
+                                        <th class="px-3">Raqam</th>
+                                        <th class="px-3">Sana</th>
+                                        <th class="px-3">Mijoz</th>
+                                        <th class="px-3 text-right">Summa</th>
+                                        <th class="px-3 text-right">Jo'natilgan</th>
+                                        <th class="px-3">Holati</th>
+                                        <th class="px-3">Mas'ul</th>
+                                        <th class="px-3">Izoh</th>
+                                        <th class="w-10 px-3"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-tbody" class="divide-y divide-slate-200"></tbody>
+                                <tfoot>
+                                    <tr class="bg-slate-100 font-semibold text-slate-700">
+                                        <td colspan="4" class="px-3 py-3 text-right">Jami ko'rsatilgan:</td>
+                                        <td id="orders-total" class="px-3 py-3 text-right whitespace-nowrap">0 UZS</td>
+                                        <td id="orders-shipped-total" class="px-3 py-3 text-right whitespace-nowrap">0 UZS</td>
+                                        <td colspan="4"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 text-xs text-slate-500">
+                            <span id="orders-count">0 ta buyurtma</span>
+                            <div class="flex items-center gap-2">
+                                <label for="orders-page-size">Sahifada</label>
+                                <select id="orders-page-size" onchange="ordersPage=1;renderOrders()" class="px-2 py-1.5 border border-slate-200 rounded-md">
+                                    <option value="20">20</option>
+                                    <option value="50">50</option>
+                                    <option value="100" selected>100</option>
+                                </select>
+                                <button onclick="changeOrdersPage(-1)" class="px-2 py-1.5 border border-slate-200 rounded-md hover:bg-slate-50" title="Oldingi sahifa"><i class="fa-solid fa-chevron-left"></i></button>
+                                <span id="orders-page-label" class="px-2">1 / 1</span>
+                                <button onclick="changeOrdersPage(1)" class="px-2 py-1.5 border border-slate-200 rounded-md hover:bg-slate-50" title="Keyingi sahifa"><i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
                 <!-- ==================== TAB 1: EXECUTIVE DASHBOARD ==================== -->
                 <section id="tab-dashboard" class="tab-view space-y-6">
@@ -731,6 +904,53 @@
         </div>
     </div>
 
+    <!-- New order modal -->
+    <div id="order-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base text-slate-900">Yangi buyurtma</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Buyurtma ma'lumotlarini kiriting</p>
+                </div>
+                <button onclick="closeModal('order-modal')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveOrderForm(event)" class="p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Mijoz *</label>
+                        <input id="order-client" type="text" required maxlength="120" placeholder="Mijoz ismi yoki kompaniya" class="w-full px-3 py-2.5 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Buyurtma sanasi *</label>
+                        <input id="order-date" type="date" required class="w-full px-3 py-2.5 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Summa (UZS) *</label>
+                        <input id="order-amount" type="number" min="1" step="1" required placeholder="0" class="w-full px-3 py-2.5 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Ombor</label>
+                        <input id="order-warehouse" type="text" maxlength="80" placeholder="Asosiy ombor" class="w-full px-3 py-2.5 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hudud</label>
+                        <input id="order-territory" type="text" maxlength="80" placeholder="Toshkent" class="w-full px-3 py-2.5 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Izoh</label>
+                    <input id="order-comment" type="text" maxlength="240" placeholder="Qo'shimcha ma'lumot" class="w-full px-3 py-2.5 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('order-modal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-md">Bekor qilish</button>
+                    <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-md"><i class="fa-solid fa-plus mr-1"></i> Buyurtma yaratish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ===================================================================== -->
     <!-- MODALS (ADD/EDIT PRODUCT, NEW OBJECT, NEW USER, CONFIRM)              -->
     <!-- ===================================================================== -->
@@ -944,6 +1164,8 @@
 
         const SEED_PRODUCTS = [];
 
+        const SEED_ORDERS = [];
+
         const SEED_OBJECTS = [];
 
         const SEED_LOGS = [];
@@ -951,20 +1173,24 @@
         function resetToImportedSeed() {
             if (!window.confirm("Mahsulotlar, domlar va operatsiyalar jurnali o'chiriladi. Xodim akkauntlari saqlanadi. Davom etasizmi?")) return;
             products = [];
+            orders = [];
             serviceObjects = [];
             auditLogs = [];
+            ordersPage = 1;
             saveAllData();
             refreshUI();
-            showToast("Mahsulotlar, domlar va operatsiyalar tozalandi. Akkauntlar saqlandi.", "success");
+            showToast("Buyurtmalar, mahsulotlar, domlar va operatsiyalar tozalandi. Akkauntlar saqlandi.", "success");
         }
 
         // --- 2. STATE & PERSISTENCE ---
         let users = [];
         let products = [];
+        let orders = [];
         let serviceObjects = [];
         let auditLogs = [];
         let currentUser = null;
         let chartInstance = null;
+        let ordersPage = 1;
         let operationalDataClearedOnThisLoad = false;
         const OPERATIONAL_RESET_KEY = 'exclusive_house_servic_operational_reset_v1';
 
@@ -996,6 +1222,7 @@
             if (!Array.isArray(users)) users = SEED_USERS;
             if (localStorage.getItem(OPERATIONAL_RESET_KEY) !== 'done') {
                 localStorage.removeItem('santech_erp_v2_products');
+                localStorage.removeItem('santech_erp_v2_orders');
                 localStorage.removeItem('santech_erp_v2_objects');
                 localStorage.removeItem('santech_erp_v2_logs');
                 localStorage.setItem(OPERATIONAL_RESET_KEY, 'done');
@@ -1003,6 +1230,8 @@
             }
             products = readJsonStorage('santech_erp_v2_products', SEED_PRODUCTS);
             if (!Array.isArray(products)) products = SEED_PRODUCTS;
+            orders = readJsonStorage('santech_erp_v2_orders', SEED_ORDERS);
+            if (!Array.isArray(orders)) orders = SEED_ORDERS;
             serviceObjects = readJsonStorage('santech_erp_v2_objects', SEED_OBJECTS);
             if (!Array.isArray(serviceObjects)) serviceObjects = SEED_OBJECTS;
             auditLogs = readJsonStorage('santech_erp_v2_logs', SEED_LOGS);
@@ -1021,6 +1250,7 @@
         function saveAllData(syncCloud = true) {
             localStorage.setItem('santech_erp_v2_users', JSON.stringify(users));
             localStorage.setItem('santech_erp_v2_products', JSON.stringify(products));
+            localStorage.setItem('santech_erp_v2_orders', JSON.stringify(orders));
             localStorage.setItem('santech_erp_v2_objects', JSON.stringify(serviceObjects));
             localStorage.setItem('santech_erp_v2_logs', JSON.stringify(auditLogs));
             if (syncCloud && getCloudUrl()) {
@@ -1085,14 +1315,15 @@
             document.getElementById('sidebar-user-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-user-role').textContent = currentUser.role;
             document.getElementById('sidebar-avatar').textContent = currentUser.fullName.charAt(0).toUpperCase();
+            document.getElementById('topbar-user').textContent = currentUser.fullName;
 
             // Role-Based Access Control (RBAC) adjustments
-            const isTechnician = currentUser.role === 'Servis Ustasi';
-            document.getElementById('header-add-product-btn').style.display = isTechnician ? 'none' : 'flex';
+            document.getElementById('header-add-product-btn').style.display = 'none';
+            document.getElementById('header-add-order-btn').style.display = 'none';
             document.getElementById('nav-users').style.display = currentUser.role === 'Direktor' ? 'flex' : 'none';
 
             setTodayDates();
-            switchTab('dashboard');
+            switchTab('orders');
         }
 
         // --- 4. UTILITIES ---
@@ -1161,6 +1392,7 @@
             }
 
             const meta = {
+                orders: ['Buyurtmalar', 'Savdo buyurtmalari va yetkazib berish holati'],
                 dashboard: ['Boshqaruv Paneli', 'Ombor qoldiqlari va servis brigadalari ko\'rsatkichlari'],
                 inventory: ['Santexnika Ombori', 'Quvur, fiting, smesitel va isitish jihozlari katalogi'],
                 operations: ['Kirim / Chiqim Operatsiyalari', 'Tovar qabuli, ustalarga berish va vozvrat rasmiylashtirish'],
@@ -1170,6 +1402,10 @@
             };
             document.getElementById('header-title').textContent = meta[tab][0];
             document.getElementById('header-subtitle').textContent = meta[tab][1];
+            document.getElementById('header-add-order-btn').style.display = tab === 'orders' ? 'flex' : 'none';
+            document.getElementById('header-add-product-btn').style.display =
+                tab === 'inventory' && currentUser.role !== 'Servis Ustasi' ? 'flex' : 'none';
+            document.getElementById('header-export-btn').style.display = tab === 'inventory' ? 'flex' : 'none';
 
             if (window.innerWidth < 1024 && !document.getElementById('sidebar').classList.contains('-translate-x-full')) {
                 toggleSidebar();
@@ -1180,12 +1416,172 @@
 
         function refreshUI() {
             populateDropdowns();
+            renderOrders();
             renderDashboard();
             renderInventory();
             renderOperationsLog();
             renderServiceObjects();
             renderBarcodeLabel();
             renderUsersTable();
+        }
+
+        function formatOrderDate(value) {
+            if (!value) return '-';
+            const date = new Date(`${value}T00:00:00`);
+            return Number.isNaN(date.getTime()) ? escapeHtml(value) :
+                new Intl.DateTimeFormat('uz-UZ', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
+        }
+
+        function orderStatusBadge(status) {
+            const tones = {
+                'Yangi': 'bg-blue-600 text-white',
+                'Qabul qilindi': 'bg-emerald-600 text-white',
+                'Tayyorlanmoqda': 'bg-amber-500 text-white',
+                'Yuborildi': 'bg-violet-600 text-white',
+                'Bekor qilindi': 'bg-slate-400 text-white'
+            };
+            const safeStatus = escapeHtml(status || 'Yangi');
+            return `<span class="order-status inline-flex justify-center px-3 py-1.5 rounded-full text-xs font-bold ${tones[status] || 'bg-slate-100 text-slate-700'}">${safeStatus}</span>`;
+        }
+
+        function renderOrders() {
+            const search = (document.getElementById('orders-search')?.value || '').trim().toLowerCase();
+            const date = document.getElementById('orders-filter-date')?.value || '';
+            const owner = document.getElementById('orders-filter-owner')?.value || '';
+            const warehouse = document.getElementById('orders-filter-warehouse')?.value || '';
+            const territory = document.getElementById('orders-filter-territory')?.value || '';
+
+            const setOptions = (id, label, values, selected) => {
+                const select = document.getElementById(id);
+                const uniqueValues = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+                select.innerHTML = `<option value="">${label}</option>` + uniqueValues.map(value =>
+                    `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`
+                ).join('');
+                select.value = uniqueValues.includes(selected) ? selected : '';
+            };
+            setOptions('orders-filter-owner', "Barcha mas'ullar", orders.map(order => order.createdBy || ''), owner);
+            setOptions('orders-filter-warehouse', 'Barcha omborlar', orders.map(order => order.warehouse || ''), warehouse);
+            setOptions('orders-filter-territory', 'Barcha hududlar', orders.map(order => order.territory || ''), territory);
+
+            const filtered = orders.filter(order => {
+                const haystack = [order.number, order.client, order.createdBy, order.warehouse, order.territory, order.comment]
+                    .join(' ').toLowerCase();
+                return (!search || haystack.includes(search))
+                    && (!date || order.date === date)
+                    && (!owner || order.createdBy === owner)
+                    && (!warehouse || order.warehouse === warehouse)
+                    && (!territory || order.territory === territory);
+            });
+            const pageSize = Number(document.getElementById('orders-page-size')?.value || 100);
+            const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+            ordersPage = Math.min(ordersPage, pageCount);
+            const start = (ordersPage - 1) * pageSize;
+            const visible = filtered.slice(start, start + pageSize);
+            const tbody = document.getElementById('orders-tbody');
+
+            if (visible.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="py-16 text-center text-slate-400">
+                    <i class="fa-regular fa-folder-open text-3xl mb-2 block"></i>
+                    <span>${orders.length ? 'Filtr bo‘yicha buyurtma topilmadi.' : 'Hozircha buyurtmalar yo‘q. Yangi buyurtma yaratishingiz mumkin.'}</span>
+                </td></tr>`;
+            } else {
+                tbody.innerHTML = visible.map(order => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 text-center"><input type="checkbox" aria-label="Buyurtma ${escapeHtml(order.number)}"></td>
+                        <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center gap-2 text-blue-700 font-bold"><span class="w-7 h-7 rounded bg-blue-50 text-blue-600 flex items-center justify-center">#</span>${escapeHtml(order.number)}</span></td>
+                        <td class="px-3 whitespace-nowrap text-slate-600">${formatOrderDate(order.date)}</td>
+                        <td class="px-3 font-semibold text-blue-700">${escapeHtml(order.client)}</td>
+                        <td class="px-3 text-right whitespace-nowrap">${formatUzs(order.amount)}</td>
+                        <td class="px-3 text-right whitespace-nowrap">${formatUzs(order.shippedAmount || 0)}</td>
+                        <td class="px-3"><button onclick="cycleOrderStatus('${escapeHtml(order.id)}')" title="Holatni o‘zgartirish">${orderStatusBadge(order.status)}</button></td>
+                        <td class="px-3 text-slate-600 whitespace-nowrap">${escapeHtml(order.createdBy)}</td>
+                        <td class="px-3 text-slate-500 max-w-48 truncate">${escapeHtml(order.comment || order.warehouse || order.territory || '')}</td>
+                        <td class="px-3 text-center"><button onclick="deleteOrder('${escapeHtml(order.id)}')" title="Buyurtmani o‘chirish" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-ellipsis"></i></button></td>
+                    </tr>
+                `).join('');
+            }
+
+            const totalAmount = filtered.reduce((sum, order) => sum + (Number(order.amount) || 0), 0);
+            const shippedTotal = filtered.reduce((sum, order) => sum + (Number(order.shippedAmount) || 0), 0);
+            document.getElementById('orders-total').textContent = formatUzs(totalAmount);
+            document.getElementById('orders-shipped-total').textContent = formatUzs(shippedTotal);
+            document.getElementById('orders-count').textContent = `${filtered.length} ta buyurtma`;
+            document.getElementById('orders-nav-count').textContent = orders.length;
+            document.getElementById('orders-page-label').textContent = `${ordersPage} / ${pageCount}`;
+        }
+
+        function formatUzs(amount) {
+            return `${new Intl.NumberFormat('uz-UZ').format(Number(amount) || 0)} UZS`;
+        }
+
+        function clearOrderFilters() {
+            document.getElementById('orders-search').value = '';
+            document.getElementById('orders-filter-date').value = '';
+            document.getElementById('orders-filter-owner').value = '';
+            document.getElementById('orders-filter-warehouse').value = '';
+            document.getElementById('orders-filter-territory').value = '';
+            ordersPage = 1;
+            renderOrders();
+        }
+
+        function changeOrdersPage(direction) {
+            ordersPage = Math.max(1, ordersPage + direction);
+            renderOrders();
+        }
+
+        function openOrderModal() {
+            const form = document.querySelector('#order-modal form');
+            form.reset();
+            document.getElementById('order-date').value = new Date().toISOString().slice(0, 10);
+            openModal('order-modal');
+        }
+
+        function saveOrderForm(e) {
+            e.preventDefault();
+            const amount = Number(document.getElementById('order-amount').value);
+            const client = document.getElementById('order-client').value.trim();
+            const date = document.getElementById('order-date').value;
+            if (!client || !date || !Number.isFinite(amount) || amount <= 0) {
+                showToast("Mijoz, sana va 0 dan katta summani kiriting.", "error");
+                return;
+            }
+
+            orders.unshift({
+                id: `ord-${Date.now()}`,
+                number: `EH-${Date.now().toString().slice(-6)}`,
+                date,
+                client,
+                amount,
+                shippedAmount: 0,
+                status: 'Yangi',
+                createdBy: currentUser.fullName,
+                warehouse: document.getElementById('order-warehouse').value.trim(),
+                territory: document.getElementById('order-territory').value.trim(),
+                comment: document.getElementById('order-comment').value.trim()
+            });
+            ordersPage = 1;
+            saveAllData();
+            closeModal('order-modal');
+            refreshUI();
+            showToast("Yangi buyurtma yaratildi.", "success");
+        }
+
+        function cycleOrderStatus(id) {
+            const order = orders.find(item => item.id === id);
+            if (!order) return;
+            const statuses = ['Yangi', 'Qabul qilindi', 'Tayyorlanmoqda', 'Yuborildi', 'Bekor qilindi'];
+            order.status = statuses[(statuses.indexOf(order.status) + 1) % statuses.length];
+            order.shippedAmount = order.status === 'Yuborildi' ? order.amount : 0;
+            saveAllData();
+            renderOrders();
+        }
+
+        function deleteOrder(id) {
+            if (!window.confirm("Ushbu buyurtmani o'chirmoqchimisiz?")) return;
+            orders = orders.filter(order => order.id !== id);
+            saveAllData();
+            renderOrders();
+            showToast("Buyurtma o'chirildi.", "info");
         }
 
         // --- 6. DASHBOARD RENDER ---
@@ -1887,6 +2283,7 @@
                     data: {
                         users,
                         products,
+                        orders,
                         serviceObjects,
                         auditLogs
                     }
@@ -1924,11 +2321,13 @@
                 const json = await res.json();
                 const remote = json && json.data ? json.data : json;
                 const hasRemoteProducts = Array.isArray(remote.products) && remote.products.length > 0;
+                const hasRemoteOrders = Array.isArray(remote.orders) && remote.orders.length > 0;
                 const hasRemoteLogs = Array.isArray(remote.auditLogs) && remote.auditLogs.length > 0;
 
-                if (hasRemoteProducts || hasRemoteLogs) {
+                if (hasRemoteProducts || hasRemoteOrders || hasRemoteLogs) {
                     if (Array.isArray(remote.users) && remote.users.length) users = remote.users;
                     if (Array.isArray(remote.products) && remote.products.length) products = remote.products;
+                    if (Array.isArray(remote.orders)) orders = remote.orders;
                     if (Array.isArray(remote.serviceObjects)) serviceObjects = remote.serviceObjects;
                     if (Array.isArray(remote.auditLogs)) auditLogs = remote.auditLogs;
                     saveAllData(false);
@@ -1955,6 +2354,7 @@
                 exportedAt: new Date().toISOString(),
                 users,
                 products,
+                orders,
                 serviceObjects,
                 auditLogs
             };
@@ -1976,6 +2376,7 @@
                     if (!Array.isArray(parsed.products)) throw new Error("Noto'g'ri fayl formati");
                     if (Array.isArray(parsed.users) && parsed.users.length) users = parsed.users;
                     products = parsed.products;
+                    orders = Array.isArray(parsed.orders) ? parsed.orders : [];
                     serviceObjects = Array.isArray(parsed.serviceObjects) ? parsed.serviceObjects : [];
                     auditLogs = Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [];
                     saveAllData(true);
