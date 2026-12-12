@@ -630,9 +630,14 @@
                             <h3 class="text-base font-bold text-slate-900">Servis Ob'ektlari va Ustalar Brigadalari</h3>
                             <p class="text-xs text-slate-500">Har bir ob'ektga biriktirilgan santexnika materiallari hisob-kitobi va ob'ektni yopish</p>
                         </div>
-                        <button onclick="openNewObjectModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs flex items-center gap-2 self-start">
-                            <i class="fa-solid fa-plus"></i> Yangi Ob'ekt Ochish
-                        </button>
+                        <div class="flex flex-wrap gap-2 self-start">
+                            <button onclick="openQuickMasterObjectModal()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs flex items-center gap-2">
+                                <i class="fa-solid fa-user-plus"></i> Usta + Dom Qo'shish
+                            </button>
+                            <button onclick="openNewObjectModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Yangi Ob'ekt Ochish
+                            </button>
+                        </div>
                     </div>
 
                     <div id="service-objects-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -805,6 +810,55 @@
                 <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
                     <button type="button" onclick="closeModal('product-modal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Bekor qilish</button>
                     <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Add Master + House Modal -->
+    <div id="quick-master-object-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base text-slate-900">Yangi Usta va Dom Qo'shish</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Bitta qadamda usta loginini va ob'ektni yaratadi</p>
+                </div>
+                <button onclick="closeModal('quick-master-object-modal')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveQuickMasterObject(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Usta F.I.SH *</label>
+                        <input type="text" id="quick-tech-name" required oninput="updateQuickLogin()" placeholder="Masalan: Otabek Karimov" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Telefon raqami *</label>
+                        <input type="tel" id="quick-tech-phone" required placeholder="+998 90 111-22-33" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Avtomatik Login</label>
+                        <input type="text" id="quick-tech-login" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Avtomatik Parol</label>
+                        <input type="text" id="quick-tech-password" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Dom / Ob'ekt manzili *</label>
+                    <input type="text" id="quick-object-title" required placeholder="Masalan: Chilonzor 12-dom 45-xona" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ish turi / Izoh *</label>
+                    <input type="text" id="quick-object-desc" required placeholder="Masalan: Santexnika ta'miri" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('quick-master-object-modal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Bekor qilish</button>
+                    <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl">
+                        <i class="fa-solid fa-plus mr-1"></i> Usta va Dom Qo'shish
+                    </button>
                 </div>
             </form>
         </div>
@@ -4677,6 +4731,86 @@
         // --- 9. SERVICE OBJECTS & TECHNICIANS ---
         function openNewObjectModal() {
             openModal('object-modal');
+        }
+
+        function quickLoginBase(fullName) {
+            const map = {
+                'a':'a','b':'b','c':'c','d':'d','e':'e','f':'f','g':'g','h':'h','i':'i','j':'j','k':'k','l':'l','m':'m','n':'n','o':'o','p':'p','q':'q','r':'r','s':'s','t':'t','u':'u','v':'v','w':'w','x':'x','y':'y','z':'z',
+                'o\\u2018':'o','\\u2018':'','\\u2019':'',
+                '\\u0451':'yo','\\u0439':'y','\\u0446':'ts','\\u0443':'u','\\u043a':'k','\\u0435':'e','\\u043d':'n','\\u0433':'g','\\u0448':'sh','\\u0449':'sch','\\u0437':'z','\\u0445':'h','\\u044a':'',
+                '\\u0444':'f','\\u044b':'y','\\u0432':'v','\\u0430':'a','\\u043f':'p','\\u0440':'r','\\u043e':'o','\\u043b':'l','\\u0434':'d','\\u0436':'j','\\u044d':'e','\\u044f':'ya','\\u0447':'ch','\\u0441':'s','\\u043c':'m','\\u0438':'i','\\u0442':'t','\\u044c':'','\\u0431':'b','\\u044e':'yu'
+            };
+            let base = fullName.trim().toLowerCase();
+            base = base.replace(/./gu, char => map[char] || char);
+            base = base.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+            return base || 'usta';
+        }
+
+        function createUniqueQuickLogin(fullName) {
+            const base = quickLoginBase(fullName);
+            let login = base;
+            let suffix = 2;
+            while (users.some(u => u.username.toLowerCase() === login)) {
+                login = `${base}${suffix}`;
+                suffix++;
+            }
+            return login;
+        }
+
+        function updateQuickLogin() {
+            const name = document.getElementById('quick-tech-name').value;
+            document.getElementById('quick-tech-login').value = createUniqueQuickLogin(name);
+        }
+
+        function openQuickMasterObjectModal() {
+            const form = document.querySelector('#quick-master-object-modal form');
+            form.reset();
+            document.getElementById('quick-tech-login').value = 'usta';
+            document.getElementById('quick-tech-password').value = 'usta' + Math.floor(1000 + Math.random() * 9000);
+            openModal('quick-master-object-modal');
+        }
+
+        function saveQuickMasterObject(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('quick-tech-name').value.trim();
+            const phone = document.getElementById('quick-tech-phone').value.trim();
+            const login = document.getElementById('quick-tech-login').value.trim().toLowerCase();
+            const password = document.getElementById('quick-tech-password').value.trim();
+            const title = document.getElementById('quick-object-title').value.trim();
+            const desc = document.getElementById('quick-object-desc').value.trim();
+
+            if (!fullName || !phone || !login || !password || !title || !desc) {
+                showToast("Barcha majburiy maydonlarni to'ldiring!", "error");
+                return;
+            }
+            if (users.some(u => u.username.toLowerCase() === login)) {
+                document.getElementById('quick-tech-login').value = createUniqueQuickLogin(fullName);
+                showToast("Login band edi, yangi login avtomatik berildi.", "info");
+                return;
+            }
+
+            users.push({
+                id: 'u' + Date.now(),
+                fullName,
+                username: login,
+                password,
+                role: 'Servis Ustasi',
+                phone
+            });
+            serviceObjects.unshift({
+                id: 'obj' + Date.now(),
+                title,
+                techName: fullName,
+                desc,
+                status: 'ACTIVE',
+                createdAt: new Date().toISOString().split('T')[0],
+                items: []
+            });
+            saveAllData();
+            e.target.reset();
+            closeModal('quick-master-object-modal');
+            refreshUI();
+            showToast(`Usta qo'shildi: ${login} / ${password}. Dom yaratildi: ${title}`, "success");
         }
 
         function saveNewObject(e) {
