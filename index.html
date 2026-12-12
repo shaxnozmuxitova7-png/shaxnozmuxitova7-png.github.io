@@ -335,9 +335,13 @@
                     <span>Mahsulotlar</span>
                 </button>
 
-                <button onclick="switchTab('operations')" id="nav-operations" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                    <i class="fa-solid fa-warehouse w-5 text-center"></i>
-                    <span>Ombor harakati</span>
+                <button onclick="switchTab('inbound')" id="nav-inbound" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-arrow-down-to-bracket w-5 text-center"></i>
+                    <span>Kirim</span>
+                </button>
+                <button onclick="switchTab('outbound')" id="nav-outbound" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-arrow-up-from-bracket w-5 text-center"></i>
+                    <span>Chiqim</span>
                 </button>
 
                 <p class="px-3 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Servis</p>
@@ -564,7 +568,7 @@
                                     <h3 class="text-base font-bold text-slate-900">So'nggi Ombor va Servis Harakatlari</h3>
                                     <p class="text-xs text-slate-500">Kim, qachon va qanday operatsiya bajargani</p>
                                 </div>
-                                <button onclick="switchTab('operations')" class="text-xs font-bold text-blue-600 hover:text-blue-700">Batafsil &rarr;</button>
+                                <button onclick="switchTab('outbound')" class="text-xs font-bold text-blue-600 hover:text-blue-700">Chiqimlar &rarr;</button>
                             </div>
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left border-collapse">
@@ -661,11 +665,9 @@
                     </div>
                 </section>
 
-                <!-- ==================== TAB 3: WAREHOUSE OPERATIONS ==================== -->
-                <section id="tab-operations" class="tab-view hidden space-y-6">
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <!-- INBOUND CARD -->
-                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+                <!-- ==================== TAB 3: INBOUND STOCK ==================== -->
+                <section id="tab-inbound" class="tab-view hidden space-y-6">
+                    <div class="max-w-3xl bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
                             <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
                                 <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
                                     <i class="fa-solid fa-truck-loading text-lg"></i>
@@ -699,10 +701,38 @@
                                     <i class="fa-solid fa-check-circle"></i> Kirimni Rasmiylashtirish
                                 </button>
                             </form>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Kirimlar tarixi</h3>
+                                <p class="text-xs text-slate-500">Yetkazib beruvchilardan omborga qabul qilingan mahsulotlar</p>
+                            </div>
+                            <button onclick="exportTransactionsCSV('inbound')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-2 self-start">
+                                <i class="fa-solid fa-download"></i> Kirimlarni yuklash (CSV)
+                            </button>
                         </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                                        <th class="py-3 px-4">Sana</th>
+                                        <th class="py-3 px-4">Operatsiya</th>
+                                        <th class="py-3 px-4">Mahsulot</th>
+                                        <th class="py-3 px-4">Miqdor</th>
+                                        <th class="py-3 px-4">Manba</th>
+                                        <th class="py-3 px-4">Mas'ul</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inbound-log-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
 
-                        <!-- OUTBOUND / SERVICE ASSIGN / RETURN CARD -->
-                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+                <!-- ==================== TAB 4: OUTBOUND STOCK ==================== -->
+                <section id="tab-outbound" class="tab-view hidden space-y-6">
+                    <div class="max-w-3xl bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
                             <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
                                 <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
                                     <i class="fa-solid fa-dolly text-lg"></i>
@@ -765,18 +795,15 @@
                                     <i class="fa-solid fa-paper-plane"></i> Operatsiyani Saqlash
                                 </button>
                             </form>
-                        </div>
                     </div>
-
-                    <!-- Audit Log Table -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                         <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <h3 class="text-base font-bold text-slate-900">To'liq Ombor Harakatlari Jurnali (Audit Log)</h3>
-                                <p class="text-xs text-slate-500">Har bir harakatni bajargan hodim va vaqti qayd etilgan</p>
+                                <h3 class="text-base font-bold text-slate-900">Chiqimlar tarixi</h3>
+                                <p class="text-xs text-slate-500">Ustaga berish, sotuv va qaytarishlar</p>
                             </div>
-                            <button onclick="exportTransactionsCSV()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-2 self-start">
-                                <i class="fa-solid fa-download"></i> Jurnalni Yuklash (CSV)
+                            <button onclick="exportTransactionsCSV('outbound')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-2 self-start">
+                                <i class="fa-solid fa-download"></i> Chiqimlarni yuklash (CSV)
                             </button>
                         </div>
                         <div class="overflow-x-auto">
@@ -791,13 +818,13 @@
                                         <th class="py-3 px-4">Tasdiqlagan Hodim</th>
                                     </tr>
                                 </thead>
-                                <tbody id="operations-log-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                                <tbody id="outbound-log-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
                 </section>
 
-                <!-- ==================== TAB 4: SERVICE OBJECTS & TECHNICIANS ==================== -->
+                <!-- ==================== TAB 5: SERVICE OBJECTS & TECHNICIANS ==================== -->
                 <section id="tab-objects" class="tab-view hidden space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
                         <div>
@@ -1396,7 +1423,8 @@
                 orders: ['Buyurtmalar', 'Savdo buyurtmalari va yetkazib berish holati'],
                 dashboard: ['Boshqaruv Paneli', 'Ombor qoldiqlari va servis brigadalari ko\'rsatkichlari'],
                 inventory: ['Santexnika Ombori', 'Quvur, fiting, smesitel va isitish jihozlari katalogi'],
-                operations: ['Kirim / Chiqim Operatsiyalari', 'Tovar qabuli, ustalarga berish va vozvrat rasmiylashtirish'],
+                inbound: ['Omborga Kirim', 'Yetkazib beruvchidan omborga mahsulot qabul qilish va kirimlar tarixi'],
+                outbound: ['Ombordan Chiqim', 'Ustaga mahsulot berish, sotuv va qaytarishlarni rasmiylashtirish'],
                 objects: ['Servis Ustalari va Ob\'ektlar', 'Ob\'ektlar kesimida sarflangan materiallar nazorati'],
                 labels: ['Shtrix-kod va Etiketka', 'Stellaj va qutilar uchun printer etiketkalarini chop etish'],
                 users: ['Hodimlar va Login-Parollar', 'Tizimga kirish ruxsatlari va foydalanuvchilar boshqaruvi']
@@ -1992,20 +2020,26 @@
         }
 
         function renderOperationsLog() {
-            document.getElementById('operations-log-tbody').innerHTML = [...auditLogs].reverse().map(l => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${l.date}</td>
-                    <td class="py-3 px-4 whitespace-nowrap">${getOpBadge(l.type)}</td>
-                    <td class="py-3 px-4 font-bold text-slate-800">${l.productName}</td>
-                    <td class="py-3 px-4 font-bold text-slate-700">${l.qty} ${l.unit}</td>
-                    <td class="py-3 px-4 text-xs text-slate-600">${l.target}</td>
-                    <td class="py-3 px-4 text-xs font-semibold text-slate-500"><i class="fa-solid fa-user-check text-blue-500 mr-1"></i>${l.byUser}</td>
-                </tr>
-            `).join('');
+            const renderRows = (logs, emptyText) => logs.length
+                ? [...logs].reverse().map(l => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${l.date}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">${getOpBadge(l.type)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${l.productName}</td>
+                        <td class="py-3 px-4 font-bold text-slate-700">${l.qty} ${l.unit}</td>
+                        <td class="py-3 px-4 text-xs text-slate-600">${l.target}</td>
+                        <td class="py-3 px-4 text-xs font-semibold text-slate-500"><i class="fa-solid fa-user-check text-blue-500 mr-1"></i>${l.byUser}</td>
+                    </tr>
+                `).join('')
+                : `<tr><td colspan="6" class="py-6 px-4 text-center text-sm text-slate-400">${emptyText}</td></tr>`;
+            document.getElementById('inbound-log-tbody').innerHTML =
+                renderRows(auditLogs.filter(log => log.type === 'IN'), 'Hozircha kirim mavjud emas.');
+            document.getElementById('outbound-log-tbody').innerHTML =
+                renderRows(auditLogs.filter(log => log.type !== 'IN'), 'Hozircha chiqim mavjud emas.');
         }
 
         function jumpToInbound(prodId) {
-            switchTab('operations');
+            switchTab('inbound');
             document.getElementById('op-in-product').value = prodId;
             document.getElementById('op-in-qty').focus();
         }
@@ -2222,11 +2256,13 @@
             showToast("Ombor qoldiqlari Excel (CSV) formatida yuklandi!", "success");
         }
 
-        function exportTransactionsCSV() {
+        function exportTransactionsCSV(direction) {
             const headers = ["Sana", "Operatsiya", "Mahsulot", "Miqdor", "Birlik", "Ob'ekt/Manba", "Hodim"];
-            const rows = auditLogs.map(l => [l.date, l.type, l.productName, l.qty, l.unit, l.target, l.byUser]);
-            exportCSV(`Exclusive_House_Jurnal_${new Date().toISOString().slice(0,10)}.csv`, [headers, ...rows]);
-            showToast("Harakatlar jurnali yuklandi!", "success");
+            const logs = auditLogs.filter(log => direction === 'inbound' ? log.type === 'IN' : log.type !== 'IN');
+            const label = direction === 'inbound' ? 'Kirimlar' : 'Chiqimlar';
+            const rows = logs.map(l => [l.date, l.type, l.productName, l.qty, l.unit, l.target, l.byUser]);
+            exportCSV(`Exclusive_House_${label}_${new Date().toISOString().slice(0,10)}.csv`, [headers, ...rows]);
+            showToast(`${label} tarixi yuklandi!`, "success");
         }
 
         // --- BOOTSTRAP ---
