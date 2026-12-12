@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SanTech ERP — Santexnika Ombori va Servis Boshqaruv Platformasi</title>
+    <title>Exclusive House Servic — Ombor va Servis Boshqaruv Platformasi</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232563eb'/><path d='M20 44V26h8v18zm16 0V20h8v24z' fill='white'/></svg>">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -81,7 +81,7 @@
                             <i class="fa-solid fa-faucet-drip text-xl"></i>
                         </div>
                         <div>
-                            <h1 class="text-xl font-extrabold tracking-tight leading-none">SanTech <span class="text-cyan-200">ERP</span></h1>
+                            <h1 class="text-xl font-extrabold tracking-tight leading-none">Exclusive House <span class="text-cyan-200">Servic</span></h1>
                             <span class="text-xs text-blue-100/80 font-medium">Enterprise WMS & Servis</span>
                         </div>
                     </div>
@@ -110,7 +110,7 @@
                 </div>
 
                 <div class="pt-8 mt-8 border-t border-white/15 flex items-center justify-between text-xs text-blue-200">
-                    <span>© 2026 SanTech Systems</span>
+                    <span>© 2026 Exclusive House Servic</span>
                     <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Server faol</span>
                 </div>
             </div>
@@ -209,7 +209,7 @@
                         <i class="fa-solid fa-faucet-drip text-base"></i>
                     </div>
                     <div>
-                        <span class="font-extrabold text-lg text-white tracking-tight block leading-none">SanTech<span class="text-blue-400">ERP</span></span>
+                        <span class="font-extrabold text-lg text-white tracking-tight block leading-none">Exclusive House<span class="text-blue-400">Servic</span></span>
                         <span class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">WMS & Servis</span>
                     </div>
                 </div>
@@ -683,7 +683,7 @@
                                     <svg id="barcode-canvas" class="w-full max-h-14"></svg>
                                 </div>
                                 <div class="flex items-center justify-between text-[10px] font-semibold text-slate-600 border-t border-slate-200 pt-1.5">
-                                    <span id="lbl-out-note" class="truncate max-w-[190px]">SanTech ERP</span>
+                                    <span id="lbl-out-note" class="truncate max-w-[190px]">Exclusive House Servic</span>
                                     <span id="lbl-out-price" class="text-slate-900 font-bold">0 so'm</span>
                                 </div>
                             </div>
@@ -4882,14 +4882,14 @@
         function exportInventoryCSV() {
             const headers = ["Artikul", "Nomi", "Brend", "Kategoriya", "O'lcham", "Qoldiq", "Birlik", "Polka", "Kirim Narx", "Sotuv Narx"];
             const rows = products.map(p => [p.sku, p.name, p.brand, p.category, p.spec, p.qty, p.unit, p.shelf, p.buyPrice, p.sellPrice]);
-            exportCSV(`SanTech_Ombor_${new Date().toISOString().slice(0,10)}.csv`, [headers, ...rows]);
+            exportCSV(`Exclusive_House_Ombor_${new Date().toISOString().slice(0,10)}.csv`, [headers, ...rows]);
             showToast("Ombor qoldiqlari Excel (CSV) formatida yuklandi!", "success");
         }
 
         function exportTransactionsCSV() {
             const headers = ["Sana", "Operatsiya", "Mahsulot", "Miqdor", "Birlik", "Ob'ekt/Manba", "Hodim"];
             const rows = auditLogs.map(l => [l.date, l.type, l.productName, l.qty, l.unit, l.target, l.byUser]);
-            exportCSV(`SanTech_Jurnal_${new Date().toISOString().slice(0,10)}.csv`, [headers, ...rows]);
+            exportCSV(`Exclusive_House_Jurnal_${new Date().toISOString().slice(0,10)}.csv`, [headers, ...rows]);
             showToast("Harakatlar jurnali yuklandi!", "success");
         }
 
@@ -5022,7 +5022,7 @@
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8;' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `SanTech_ERP_Zaxira_${new Date().toISOString().slice(0,10)}.json`;
+            link.download = `Exclusive_House_Zaxira_${new Date().toISOString().slice(0,10)}.json`;
             link.click();
             showToast("To'liq JSON zaxira fayli yuklandi!", "success");
         }
