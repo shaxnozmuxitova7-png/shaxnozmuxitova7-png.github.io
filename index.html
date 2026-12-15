@@ -1958,12 +1958,19 @@
                     const existingItem = obj.items.find(i => i.productId === prod.id);
                     if (existingItem) {
                         existingItem.qty += qty;
+                        existingItem.issuedQty = (existingItem.issuedQty ?? existingItem.qty - qty) + qty;
+                        existingItem.issuedValue = (existingItem.issuedValue ?? (existingItem.qty - qty) * existingItem.unitPrice) + qty * prod.sellPrice;
+                        existingItem.returnedQty = existingItem.returnedQty ?? 0;
+                        existingItem.unitPrice = existingItem.issuedValue / existingItem.issuedQty;
                     } else {
                         obj.items.push({
                             productId: prod.id,
                             sku: prod.sku,
                             name: prod.name,
                             qty,
+                            issuedQty: qty,
+                            returnedQty: 0,
+                            issuedValue: qty * prod.sellPrice,
                             unit: prod.unit,
                             unitPrice: prod.sellPrice
                         });
@@ -1986,9 +1993,7 @@
                         return;
                     }
                     existingItem.qty -= qty;
-                    if (existingItem.qty === 0) {
-                        obj.items = obj.items.filter(i => i.productId !== prod.id);
-                    }
+                    existingItem.returnedQty = (existingItem.returnedQty ?? 0) + qty;
                     prod.qty += qty;
                     auditLogs.push({
                         id: 'l' + Date.now(),
@@ -2070,7 +2075,7 @@
         function closeServiceObject(objId) {
             const obj = serviceObjects.find(o => o.id === objId);
             if (!obj) return;
-            if (obj.items && obj.items.length > 0) {
+            if (obj.items && obj.items.some(item => item.qty > 0)) {
                 showToast("Ob'ektni yopishdan oldin qolgan materiallarni qaytarish yoki sotish kerak!", "error");
                 return;
             }
@@ -2084,12 +2089,20 @@
             const grid = document.getElementById('service-objects-grid');
             grid.innerHTML = serviceObjects.map(obj => {
                 const isClosed = obj.status === 'CLOSED';
-                const totalSum = obj.items.reduce((s, i) => s + (i.qty * i.unitPrice), 0);
+                const totalSum = obj.items.reduce((s, i) => s + (i.issuedValue ?? i.qty * i.unitPrice), 0);
+                const remainingSum = obj.items.reduce((s, i) => s + (i.qty * i.unitPrice), 0);
                 const itemsHtml = obj.items.length > 0
                     ? obj.items.map(it => `
-                        <li class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-none">
-                            <span class="text-slate-700 font-medium truncate pr-2">${it.name}</span>
-                            <span class="font-bold text-slate-900 whitespace-nowrap">${it.qty} ${it.unit}</span>
+                        <li class="py-2 border-b border-slate-100 last:border-none">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-slate-800 font-semibold">${escapeHtml(it.name)}</span>
+                                <span class="text-right font-bold text-slate-900 whitespace-nowrap">${it.issuedQty ?? it.qty} ${escapeHtml(it.unit)}</span>
+                            </div>
+                            <div class="mt-1 flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                                <span>Birlik narxi: ${formatMoney(it.unitPrice)}</span>
+                                <span>Jami: <strong class="text-blue-700">${formatMoney(it.issuedValue ?? it.qty * it.unitPrice)}</strong></span>
+                            </div>
+                            ${(it.returnedQty ?? 0) > 0 ? `<div class="mt-1 text-[11px] text-amber-700">Qaytdi: ${it.returnedQty} ${escapeHtml(it.unit)} · Qoldi: ${it.qty} ${escapeHtml(it.unit)}</div>` : ''}
                         </li>
                     `).join('')
                     : `<li class="text-xs text-slate-400 italic py-2">Hali material biriktirilmagan</li>`;
@@ -2124,8 +2137,12 @@
 
                         <div class="mt-4 pt-3 border-t border-slate-100">
                             <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs text-slate-500 font-medium">Jami material summasi:</span>
+                                <span class="text-xs text-slate-500 font-medium">Jami berilgan materiallar:</span>
                                 <span class="text-sm font-extrabold text-blue-600">${formatMoney(totalSum)}</span>
+                            </div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs text-slate-500 font-medium">Hozirgi qoldiq qiymati:</span>
+                                <span class="text-xs font-bold text-slate-700">${formatMoney(remainingSum)}</span>
                             </div>
                             ${!isClosed ? `
                                 <button onclick="closeServiceObject('${obj.id}')" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">
