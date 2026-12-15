@@ -218,72 +218,11 @@
                     <div class="mb-7">
                         <span class="px-3 py-1 rounded-full bg-blue-500/15 text-blue-400 text-xs font-semibold border border-blue-500/20">Avtorizatsiya</span>
                         <h3 class="text-2xl font-bold text-white mt-3">Tizimga kirish</h3>
-                        <p class="text-sm text-slate-400 mt-1">Davom etish uchun shaxsiy login va parolingizni kiriting</p>
+                        <p class="text-sm text-slate-400 mt-1">Haqiqiy akkauntlar uchun xavfsiz kirish</p>
                     </div>
 
-                    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Login (Foydalanuvchi nomi)</label>
-                            <div class="relative">
-                                <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
-                                <input type="text" id="login-username" required autocomplete="username" placeholder="Masalan: admin" class="w-full pl-11 pr-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Parol</label>
-                            </div>
-                            <div class="relative">
-                                <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
-                                <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••" class="w-full pl-11 pr-11 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                                <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1">
-                                    <i id="pwd-eye-icon" class="fa-solid fa-eye text-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
-                            <i class="fa-solid fa-circle-exclamation text-rose-400"></i>
-                            <span id="login-error-msg">Login yoki parol noto'g'ri!</span>
-                        </div>
-
-                        <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2 mt-2">
-                            <span>Tizimga kirish</span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </button>
-                    </form>
-
-                    <!-- Quick Demo Credentials Selector -->
-                    <div class="mt-8 pt-6 border-t border-slate-800">
-                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-key text-amber-400"></i> Tezkor kirish (Tayyor demo akkauntlar):
-                        </p>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <button type="button" onclick="fillDemoLogin('admin', 'admin123')" class="p-2.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 text-left transition group">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-white group-hover:text-blue-400">Direktor</span>
-                                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-0.5 font-mono">admin / admin123</p>
-                            </button>
-
-                            <button type="button" onclick="fillDemoLogin('ombor', 'ombor123')" class="p-2.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 text-left transition group">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-white group-hover:text-emerald-400">Omborchi</span>
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-0.5 font-mono">ombor / ombor123</p>
-                            </button>
-
-                            <button type="button" onclick="fillDemoLogin('jamshid', 'usta123')" class="p-2.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 text-left transition group">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-white group-hover:text-amber-400">Servis Ustasi</span>
-                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-0.5 font-mono">jamshid / usta123</p>
-                            </button>
-                        </div>
+                    <div class="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm leading-relaxed text-amber-100" role="status">
+                        Xavfsiz login hozircha o'chirilgan. Supabase loyihasi ulanib, haqiqiy akkaunt sozlangandan keyin kirish ochiladi.
                     </div>
                 </div>
             </div>
@@ -1176,56 +1115,6 @@
     <!-- ===================================================================== -->
     <script>
         // --- 1. INITIAL ENTERPRISE SEED DATA ---
-        const SEED_USERS = [
-            {
-                        "id": "u1",
-                        "fullName": "MUXITOVA SHAXNOZA",
-                        "username": "admin",
-                        "password": "123",
-                        "role": "Direktor",
-                        "phone": "+998 90 900-01-01"
-            },
-            {
-                        "id": "u2",
-                        "fullName": "Jasur Toshmatov",
-                        "username": "ombor",
-                        "password": "123",
-                        "role": "Omborchi",
-                        "phone": "+998 91 555-12-34"
-            },
-            {
-                        "id": "u3",
-                        "fullName": "Usta Jamshid",
-                        "username": "jamshid",
-                        "password": "123",
-                        "role": "Servis Ustasi",
-                        "phone": "+998 93 777-88-99"
-            },
-            {
-                        "id": "u4",
-                        "fullName": "Usta Bekzod",
-                        "username": "bekzod",
-                        "password": "123",
-                        "role": "Servis Ustasi",
-                        "phone": "+998 94 444-22-11"
-            },
-            {
-                        "id": "u5",
-                        "fullName": "Maxmud",
-                        "username": "maxmud",
-                        "password": "123",
-                        "role": "Servis Ustasi",
-                        "phone": "+998 90 333-44-55"
-            }
-];
-
-        // Update demo credentials to match user-friendly passwords (admin123 / ombor123 / usta123)
-        SEED_USERS[0].password = 'admin123';
-        SEED_USERS[1].password = 'ombor123';
-        SEED_USERS[2].password = 'usta123';
-        SEED_USERS[3].password = 'usta123';
-        SEED_USERS[4].password = 'usta123';
-
         const SEED_PRODUCTS = [];
         const SEED_PRODUCTS_2026 = [
     {
@@ -12979,10 +12868,9 @@
         }
 
         function initStorage() {
-            users = readJsonStorage('santech_erp_v2_users', SEED_USERS);
-            if (!Array.isArray(users)) users = SEED_USERS;
-            const adminUser = users.find(user => user.id === 'u1' || user.username === 'admin');
-            if (adminUser) adminUser.fullName = 'MUXITOVA SHAXNOZA';
+            users = [];
+            localStorage.removeItem('santech_erp_v2_users');
+            localStorage.removeItem('santech_erp_v2_session');
             if (localStorage.getItem(OPERATIONAL_RESET_KEY) !== 'done') {
                 localStorage.removeItem('santech_erp_v2_products');
                 localStorage.removeItem('santech_erp_v2_orders');
@@ -13035,18 +12923,10 @@
                 }
             }
 
-            const savedSession = readJsonStorage('santech_erp_v2_session', null);
-            if (savedSession) {
-                currentUser = users.find(u => u.id === savedSession.id && u.username === savedSession.username) || null;
-                if (!currentUser) {
-                    localStorage.removeItem('santech_erp_v2_session');
-                }
-            }
             saveAllData(false);
         }
 
         function saveAllData(syncCloud = true) {
-            localStorage.setItem('santech_erp_v2_users', JSON.stringify(users));
             localStorage.setItem('santech_erp_v2_products', JSON.stringify(products));
             localStorage.setItem('santech_erp_v2_orders', JSON.stringify(orders));
             localStorage.setItem('santech_erp_v2_objects', JSON.stringify(serviceObjects));
@@ -13058,49 +12938,11 @@
         }
 
         // --- 3. AUTHENTICATION LOGIC ---
-        function fillDemoLogin(username, password) {
-            document.getElementById('login-username').value = username;
-            document.getElementById('login-password').value = password;
-            document.getElementById('login-error-box').classList.add('hidden');
-        }
-
-        function togglePasswordVisibility() {
-            const input = document.getElementById('login-password');
-            const icon = document.getElementById('pwd-eye-icon');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                input.type = 'password';
-                icon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        }
-
-        function handleLogin(e) {
-            e.preventDefault();
-            const uname = document.getElementById('login-username').value.trim().toLowerCase();
-            const pwd = document.getElementById('login-password').value;
-
-            const found = users.find(u => u.username.toLowerCase() === uname && u.password === pwd);
-            if (!found) {
-                document.getElementById('login-error-box').classList.remove('hidden');
-                return;
-            }
-
-            currentUser = found;
-            localStorage.setItem('santech_erp_v2_session', JSON.stringify(currentUser));
-            document.getElementById('login-error-box').classList.add('hidden');
-            enterApp();
-            showToast(`Xush kelibsiz, ${currentUser.fullName}!`, 'success');
-        }
-
         function logoutUser() {
             currentUser = null;
-            localStorage.removeItem('santech_erp_v2_session');
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('flex');
             document.getElementById('auth-screen').classList.remove('hidden');
-            document.getElementById('login-password').value = '';
             showToast("Tizimdan xavfsiz chiqdingiz.", "info");
         }
 
