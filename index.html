@@ -768,9 +768,29 @@
                                     </label>
                                 </div>
 
+                                <div id="out-target-type-wrapper" class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="op-out-target" value="OBJECT" checked onchange="toggleOutTargetField()" class="peer sr-only">
+                                        <div class="text-center py-2 text-xs font-bold rounded-lg text-slate-600 peer-checked:bg-white peer-checked:text-blue-700 peer-checked:shadow-sm transition">
+                                            Ob'ektga
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="op-out-target" value="TECH" onchange="toggleOutTargetField()" class="peer sr-only">
+                                        <div class="text-center py-2 text-xs font-bold rounded-lg text-slate-600 peer-checked:bg-white peer-checked:text-amber-700 peer-checked:shadow-sm transition">
+                                            Ustaga
+                                        </div>
+                                    </label>
+                                </div>
+
                                 <div id="out-object-wrapper">
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Servis Ob'ekti va Mas'ul Usta *</label>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Faol servis ob'ekti *</label>
                                     <select id="op-out-object" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+                                </div>
+
+                                <div id="out-tech-wrapper" class="hidden">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mas'ul servis ustasi *</label>
+                                    <select id="op-out-tech" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
                                 </div>
 
                                 <div id="out-client-wrapper" class="hidden">
@@ -849,6 +869,10 @@
 
                     <div id="service-objects-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                         <!-- Rendered via JS -->
+                    </div>
+                    <div class="mt-6">
+                        <h3 class="text-sm font-bold text-slate-800 mb-3">Ustalarda qolgan materiallar</h3>
+                        <div id="technician-materials-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
                     </div>
                 </section>
 
@@ -4179,6 +4203,7 @@
             products = [];
             orders = [];
             serviceObjects = [];
+            technicianMaterials = [];
             auditLogs = [];
             ordersPage = 1;
             saveAllData();
@@ -4191,6 +4216,7 @@
         let products = [];
         let orders = [];
         let serviceObjects = [];
+        let technicianMaterials = [];
         let auditLogs = [];
         let currentUser = null;
         let chartInstance = null;
@@ -4246,6 +4272,8 @@
             if (!Array.isArray(orders)) orders = SEED_ORDERS;
             serviceObjects = readJsonStorage('santech_erp_v2_objects', SEED_OBJECTS);
             if (!Array.isArray(serviceObjects)) serviceObjects = SEED_OBJECTS;
+            technicianMaterials = readJsonStorage('santech_erp_v2_technician_materials', []);
+            if (!Array.isArray(technicianMaterials)) technicianMaterials = [];
             auditLogs = readJsonStorage('santech_erp_v2_logs', SEED_LOGS);
             if (!Array.isArray(auditLogs)) auditLogs = SEED_LOGS;
 
@@ -4264,6 +4292,7 @@
             localStorage.setItem('santech_erp_v2_products', JSON.stringify(products));
             localStorage.setItem('santech_erp_v2_orders', JSON.stringify(orders));
             localStorage.setItem('santech_erp_v2_objects', JSON.stringify(serviceObjects));
+            localStorage.setItem('santech_erp_v2_technician_materials', JSON.stringify(technicianMaterials));
             localStorage.setItem('santech_erp_v2_logs', JSON.stringify(auditLogs));
             if (syncCloud && getCloudUrl()) {
                 pushToCloud(true);
@@ -4434,6 +4463,7 @@
             renderInventory();
             renderOperationsLog();
             renderServiceObjects();
+            renderTechnicianMaterials();
             renderBarcodeLabel();
             renderUsersTable();
         }
@@ -4833,16 +4863,22 @@
 
             const techs = users.filter(u => u.role === 'Servis Ustasi');
             document.getElementById('obj-tech').innerHTML = techs.map(t => `<option value="${t.fullName}">${t.fullName} (${t.phone})</option>`).join('');
+            document.getElementById('op-out-tech').innerHTML = techs.map(t => `<option value="${t.fullName}">${t.fullName} (${t.phone})</option>`).join('');
         }
 
         function toggleOutTargetField() {
             const mode = document.querySelector('input[name="op-out-mode"]:checked').value;
             if (mode === 'DIRECT_SALE') {
                 document.getElementById('out-object-wrapper').classList.add('hidden');
+                document.getElementById('out-tech-wrapper').classList.add('hidden');
+                document.getElementById('out-target-type-wrapper').classList.add('hidden');
                 document.getElementById('out-client-wrapper').classList.remove('hidden');
             } else {
-                document.getElementById('out-object-wrapper').classList.remove('hidden');
+                document.getElementById('out-target-type-wrapper').classList.remove('hidden');
                 document.getElementById('out-client-wrapper').classList.add('hidden');
+                const target = document.querySelector('input[name="op-out-target"]:checked').value;
+                document.getElementById('out-object-wrapper').classList.toggle('hidden', target !== 'OBJECT');
+                document.getElementById('out-tech-wrapper').classList.toggle('hidden', target !== 'TECH');
             }
         }
 
@@ -4926,11 +4962,27 @@
                 });
                 showToast(`Mijozga sotuv rasmiylashtirildi: -${qty} ${prod.unit}`, "success");
             } else {
-                const objId = document.getElementById('op-out-object').value;
-                const obj = serviceObjects.find(o => o.id === objId);
-                if (!obj) {
-                    showToast("Iltimos, avval faol ob'ekt oching!", "error");
-                    return;
+                const targetType = document.querySelector('input[name="op-out-target"]:checked').value;
+                let targetName = '';
+                let obj = null;
+                let techStock = null;
+
+                if (targetType === 'OBJECT') {
+                    const objId = document.getElementById('op-out-object').value;
+                    obj = serviceObjects.find(o => o.id === objId);
+                    if (!obj) {
+                        showToast("Iltimos, faol ob'ektni tanlang!", "error");
+                        return;
+                    }
+                    targetName = `${obj.title} (${obj.techName})`;
+                } else {
+                    const techName = document.getElementById('op-out-tech').value;
+                    if (!techName) {
+                        showToast("Iltimos, servis ustasini tanlang!", "error");
+                        return;
+                    }
+                    targetName = `Usta: ${techName}`;
+                    techStock = technicianMaterials.find(t => t.techName === techName);
                 }
 
                 if (mode === 'ISSUE_TECH') {
@@ -4939,7 +4991,12 @@
                         return;
                     }
                     prod.qty -= qty;
-                    const existingItem = obj.items.find(i => i.productId === prod.id);
+                    if (targetType === 'TECH' && !techStock) {
+                        techStock = { techName: document.getElementById('op-out-tech').value, items: [] };
+                        technicianMaterials.push(techStock);
+                    }
+                    const targetItems = targetType === 'OBJECT' ? obj.items : techStock.items;
+                    const existingItem = targetItems.find(i => i.productId === prod.id);
                     if (existingItem) {
                         existingItem.qty += qty;
                         existingItem.issuedQty = (existingItem.issuedQty ?? existingItem.qty - qty) + qty;
@@ -4947,7 +5004,7 @@
                         existingItem.returnedQty = existingItem.returnedQty ?? 0;
                         existingItem.unitPrice = existingItem.issuedValue / existingItem.issuedQty;
                     } else {
-                        obj.items.push({
+                        targetItems.push({
                             productId: prod.id,
                             sku: prod.sku,
                             name: prod.name,
@@ -4966,14 +5023,19 @@
                         productName: prod.name,
                         qty,
                         unit: prod.unit,
-                        target: `${obj.title} (${obj.techName})`,
+                        target: targetName,
                         byUser: currentUser.fullName
                     });
-                    showToast(`${obj.techName} ob'ektiga ${qty} ${prod.unit} berildi.`, "info");
+                    showToast(`${targetName}ga ${qty} ${prod.unit} berildi.`, "info");
                 } else if (mode === 'RETURN_TECH') {
-                    const existingItem = obj.items.find(i => i.productId === prod.id);
+                    if (targetType === 'TECH' && !techStock) {
+                        showToast("Bu ustada qaytariladigan material yo'q!", "error");
+                        return;
+                    }
+                    const targetItems = targetType === 'OBJECT' ? obj.items : techStock.items;
+                    const existingItem = targetItems.find(i => i.productId === prod.id);
                     if (!existingItem || existingItem.qty < qty) {
-                        showToast("Ushbu ob'ekt hisobida buncha qaytariladigan tovar yo'q!", "error");
+                        showToast("Tanlangan ob'ekt yoki usta hisobida buncha qaytariladigan tovar yo'q!", "error");
                         return;
                     }
                     existingItem.qty -= qty;
@@ -4986,7 +5048,7 @@
                         productName: prod.name,
                         qty,
                         unit: prod.unit,
-                        target: `${obj.title} (${obj.techName})`,
+                        target: targetName,
                         byUser: currentUser.fullName
                     });
                     showToast(`Vozvrat qabul qilindi: +${qty} ${prod.unit} omborga qaytdi.`, "success");
@@ -5186,6 +5248,53 @@
             renderBarcodeLabel();
         }
 
+        function renderTechnicianMaterials() {
+            const grid = document.getElementById('technician-materials-grid');
+            if (!grid) return;
+            const activeStocks = technicianMaterials.filter(stock => stock.items && stock.items.some(item => item.qty > 0));
+            grid.innerHTML = activeStocks.length
+                ? activeStocks.map(stock => {
+                    const total = stock.items.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0);
+                    const rows = stock.items.filter(item => item.qty > 0).map(item => `
+                        <tr>
+                            <td class="px-2 py-2 font-semibold text-slate-800">${escapeHtml(item.name)}</td>
+                            <td class="px-2 py-2 text-right font-bold text-amber-700 whitespace-nowrap">${item.qty} ${escapeHtml(item.unit)}</td>
+                            <td class="px-2 py-2 text-right text-slate-600 whitespace-nowrap">${formatMoney(item.unitPrice)}</td>
+                            <td class="px-2 py-2 text-right font-bold text-blue-700 whitespace-nowrap">${formatMoney(item.qty * item.unitPrice)}</td>
+                        </tr>
+                    `).join('');
+                    return `
+                        <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-xs">
+                            <div class="flex items-center gap-2 mb-3">
+                                <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-user-helmet-safety"></i></div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-900">${escapeHtml(stock.techName)}</p>
+                                    <p class="text-[10px] text-slate-400">Usta qo'lidagi materiallar</p>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                                <table class="w-full min-w-[420px] text-[11px]">
+                                    <thead class="bg-slate-100 text-slate-500">
+                                        <tr>
+                                            <th class="px-2 py-2 text-left">Mahsulot</th>
+                                            <th class="px-2 py-2 text-right">Qoldiq</th>
+                                            <th class="px-2 py-2 text-right">Birlik</th>
+                                            <th class="px-2 py-2 text-right">Summa</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">${rows}</tbody>
+                                </table>
+                            </div>
+                            <div class="mt-3 flex items-center justify-between">
+                                <span class="text-xs text-slate-500">Jami material qiymati:</span>
+                                <span class="text-sm font-extrabold text-amber-700">${formatMoney(total)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<p class="text-xs text-slate-400 italic col-span-full">Ustalarda hozir material qolmagan</p>`;
+        }
+
         // --- 11. USER & PASSWORD MANAGEMENT ---
         function openUserModal() {
             openModal('user-modal');
@@ -5351,6 +5460,7 @@
                         products,
                         orders,
                         serviceObjects,
+                        technicianMaterials,
                         auditLogs
                     }
                 };
@@ -5395,6 +5505,7 @@
                     if (Array.isArray(remote.products) && remote.products.length) products = remote.products;
                     if (Array.isArray(remote.orders)) orders = remote.orders;
                     if (Array.isArray(remote.serviceObjects)) serviceObjects = remote.serviceObjects;
+                    if (Array.isArray(remote.technicianMaterials)) technicianMaterials = remote.technicianMaterials;
                     if (Array.isArray(remote.auditLogs)) auditLogs = remote.auditLogs;
                     saveAllData(false);
                     refreshUI();
@@ -5422,6 +5533,7 @@
                 products,
                 orders,
                 serviceObjects,
+                technicianMaterials,
                 auditLogs
             };
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8;' });
@@ -5444,6 +5556,7 @@
                     products = parsed.products;
                     orders = Array.isArray(parsed.orders) ? parsed.orders : [];
                     serviceObjects = Array.isArray(parsed.serviceObjects) ? parsed.serviceObjects : [];
+                    technicianMaterials = Array.isArray(parsed.technicianMaterials) ? parsed.technicianMaterials : [];
                     auditLogs = Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [];
                     saveAllData(true);
                     refreshUI();
