@@ -681,6 +681,7 @@
                             <form onsubmit="submitInboundOp(event)" class="space-y-4">
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Santexnika mahsuloti *</label>
+                                    <input id="op-in-product-search" type="search" oninput="filterProductDropdown('op-in-product-search','op-in-product')" placeholder="Mahsulot nomini izlash..." class="w-full mb-2 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm">
                                     <select id="op-in-product" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
                                 </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -708,6 +709,7 @@
                                 <h3 class="text-base font-bold text-slate-900">Kirimlar tarixi</h3>
                                 <p class="text-xs text-slate-500">Yetkazib beruvchilardan omborga qabul qilingan mahsulotlar</p>
                             </div>
+                            <input id="inbound-history-search" type="search" oninput="renderOperationsLog()" placeholder="Mahsulot bo‘yicha qidirish..." class="w-full sm:w-64 px-3 py-2 border border-slate-200 rounded-lg text-xs">
                             <button onclick="exportTransactionsCSV('inbound')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-2 self-start">
                                 <i class="fa-solid fa-download"></i> Kirimlarni yuklash (CSV)
                             </button>
@@ -725,6 +727,7 @@
                                         <th class="py-3 px-4">Miqdor</th>
                                         <th class="py-3 px-4">Manba</th>
                                         <th class="py-3 px-4">Mas'ul</th>
+                                        <th class="py-3 px-4 text-right">Amal</th>
                                     </tr>
                                 </thead>
                                 <tbody id="inbound-log-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -800,6 +803,7 @@
 
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Santexnika mahsuloti *</label>
+                                    <input id="op-out-product-search" type="search" oninput="filterProductDropdown('op-out-product-search','op-out-product')" placeholder="Mahsulot nomini izlash..." class="w-full mb-2 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm">
                                     <select id="op-out-product" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
                                 </div>
 
@@ -825,6 +829,7 @@
                                 <h3 class="text-base font-bold text-slate-900">Chiqimlar tarixi</h3>
                                 <p class="text-xs text-slate-500">Ustaga berish, sotuv va qaytarishlar</p>
                             </div>
+                            <input id="outbound-history-search" type="search" oninput="renderOperationsLog()" placeholder="Mahsulot bo‘yicha qidirish..." class="w-full sm:w-64 px-3 py-2 border border-slate-200 rounded-lg text-xs">
                             <button onclick="exportTransactionsCSV('outbound')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-2 self-start">
                                 <i class="fa-solid fa-download"></i> Chiqimlarni yuklash (CSV)
                             </button>
@@ -842,6 +847,7 @@
                                         <th class="py-3 px-4">Miqdor</th>
                                         <th class="py-3 px-4">Ob'ekt / Manba</th>
                                         <th class="py-3 px-4">Tasdiqlagan Hodim</th>
+                                        <th class="py-3 px-4 text-right">Amal</th>
                                     </tr>
                                 </thead>
                                 <tbody id="outbound-log-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -13015,6 +13021,7 @@
                             id: '2026-in-' + imported.id,
                             date: '2026-12-15',
                             type: 'IN',
+                            productId: imported.id,
                             productName: imported.name,
                             qty: imported.qty,
                             unit: imported.unit,
@@ -13615,6 +13622,20 @@
             document.getElementById('op-out-tech').innerHTML = techs.map(t => `<option value="${t.fullName}">${t.fullName} (${t.phone})</option>`).join('');
         }
 
+        function filterProductDropdown(searchId, selectId) {
+            const query = (document.getElementById(searchId)?.value || '').trim().toLowerCase();
+            const select = document.getElementById(selectId);
+            const selected = select.value;
+            const matches = products.filter(product =>
+                !query || [product.sku, product.name, product.spec, product.brand, product.category]
+                    .join(' ').toLowerCase().includes(query)
+            );
+            select.innerHTML = matches.length
+                ? matches.map(product => `<option value="${escapeHtml(product.id)}">[${escapeHtml(product.sku)}] ${escapeHtml(product.name)} (${escapeHtml(product.spec)}) — Qoldiq: ${product.qty} ${escapeHtml(product.unit)}</option>`).join('')
+                : `<option value="">Mos mahsulot topilmadi</option>`;
+            if (matches.some(product => product.id === selected)) select.value = selected;
+        }
+
         function toggleOutTargetField() {
             const mode = document.querySelector('input[name="op-out-mode"]:checked').value;
             if (mode === 'DIRECT_SALE') {
@@ -13657,6 +13678,7 @@
                 id: 'l' + Date.now(),
                 date,
                 type: 'IN',
+                productId: prod.id,
                 productName: prod.name,
                 qty,
                 unit: prod.unit,
@@ -13703,6 +13725,7 @@
                     id: 'l' + Date.now(),
                     date,
                     type: 'DIRECT_SALE',
+                    productId: prod.id,
                     productName: prod.name,
                     qty,
                     unit: prod.unit,
@@ -13769,6 +13792,7 @@
                         id: 'l' + Date.now(),
                         date,
                         type: 'ISSUE_TECH',
+                        productId: prod.id,
                         productName: prod.name,
                         qty,
                         unit: prod.unit,
@@ -13794,6 +13818,7 @@
                         id: 'l' + Date.now(),
                         date,
                         type: 'RETURN_TECH',
+                        productId: prod.id,
                         productName: prod.name,
                         qty,
                         unit: prod.unit,
@@ -13820,8 +13845,14 @@
         }
 
         function renderOperationsLog() {
-            const renderRows = (logs, emptyText) => logs.length
-                ? [...logs].reverse().map(l => `
+            const inboundSearch = (document.getElementById('inbound-history-search')?.value || '').trim().toLowerCase();
+            const outboundSearch = (document.getElementById('outbound-history-search')?.value || '').trim().toLowerCase();
+            const renderRows = (logs, emptyText, search) => {
+                const visibleLogs = logs.filter(log =>
+                    !search || [log.productName, log.target, log.byUser].join(' ').toLowerCase().includes(search)
+                );
+                return visibleLogs.length
+                ? [...visibleLogs].reverse().map(l => `
                     <tr class="hover:bg-slate-50">
                         <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${l.date}</td>
                         <td class="py-3 px-4 whitespace-nowrap">${getOpBadge(l.type)}</td>
@@ -13829,13 +13860,19 @@
                         <td class="py-3 px-4 font-bold text-slate-700">${l.qty} ${l.unit}</td>
                         <td class="py-3 px-4 text-xs text-slate-600">${l.target}</td>
                         <td class="py-3 px-4 text-xs font-semibold text-slate-500"><i class="fa-solid fa-user-check text-blue-500 mr-1"></i>${l.byUser}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="deleteTransactionLog('${escapeHtml(l.id)}')" title="Faqat shu operatsiyani o'chirish" class="px-2 py-1.5 text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-200 rounded-lg">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </td>
                     </tr>
                 `).join('')
-                : `<tr><td colspan="6" class="py-6 px-4 text-center text-sm text-slate-400">${emptyText}</td></tr>`;
+                : `<tr><td colspan="7" class="py-6 px-4 text-center text-sm text-slate-400">${search ? 'Qidiruv bo‘yicha operatsiya topilmadi.' : emptyText}</td></tr>`;
+            };
             document.getElementById('inbound-log-tbody').innerHTML =
-                renderRows(auditLogs.filter(log => log.type === 'IN'), 'Hozircha kirim mavjud emas.');
+                renderRows(auditLogs.filter(log => log.type === 'IN'), 'Hozircha kirim mavjud emas.', inboundSearch);
             document.getElementById('outbound-log-tbody').innerHTML =
-                renderRows(auditLogs.filter(log => log.type !== 'IN'), 'Hozircha chiqim mavjud emas.');
+                renderRows(auditLogs.filter(log => log.type !== 'IN'), 'Hozircha chiqim mavjud emas.', outboundSearch);
         }
 
         function jumpToInbound(prodId) {
@@ -14150,6 +14187,62 @@
             saveAllData();
             refreshUI();
             showToast(`Barcha ${label} operatsiyalari o'chirildi.`, "success");
+        }
+
+        function deleteTransactionLog(logId) {
+            const log = auditLogs.find(item => item.id === logId);
+            if (!log) return;
+            if (!window.confirm(`“${log.productName}” mahsulotidagi ${log.qty} ${log.unit} operatsiyasini o'chirmoqchimisiz? Ombor qoldig'i ham qayta hisoblanadi.`)) return;
+
+            const product = products.find(item =>
+                item.id === log.productId ||
+                item.name.trim().toLowerCase() === String(log.productName || '').trim().toLowerCase()
+            );
+
+            if (log.type === 'IN' && product) {
+                product.qty = Math.max(0, (Number(product.qty) || 0) - (Number(log.qty) || 0));
+            } else if (log.type === 'DIRECT_SALE' && product) {
+                product.qty = (Number(product.qty) || 0) + (Number(log.qty) || 0);
+            } else if (log.type === 'ISSUE_TECH' && product) {
+                product.qty = (Number(product.qty) || 0) + (Number(log.qty) || 0);
+                const target = String(log.target || '');
+                if (target.startsWith('Usta: ')) {
+                    const techName = target.replace('Usta: ', '').trim();
+                    const techStock = technicianMaterials.find(item => item.techName === techName);
+                    const item = techStock?.items.find(item => item.productId === product.id || item.name === product.name);
+                    if (item) {
+                        item.qty = Math.max(0, item.qty - (Number(log.qty) || 0));
+                        item.returnedQty = (Number(item.returnedQty) || 0) + (Number(log.qty) || 0);
+                    }
+                } else {
+                    const objectTitle = target.includes(' (') ? target.slice(0, target.lastIndexOf(' (')) : target;
+                    const obj = serviceObjects.find(item => item.title === objectTitle);
+                    const item = obj?.items.find(item => item.productId === product.id || item.name === product.name);
+                    if (item) {
+                        item.qty = Math.max(0, item.qty - (Number(log.qty) || 0));
+                        item.returnedQty = (Number(item.returnedQty) || 0) + (Number(log.qty) || 0);
+                    }
+                }
+            } else if (log.type === 'RETURN_TECH' && product) {
+                product.qty = Math.max(0, (Number(product.qty) || 0) - (Number(log.qty) || 0));
+                const target = String(log.target || '');
+                if (target.startsWith('Usta: ')) {
+                    const techName = target.replace('Usta: ', '').trim();
+                    const techStock = technicianMaterials.find(item => item.techName === techName);
+                    const item = techStock?.items.find(item => item.productId === product.id || item.name === product.name);
+                    if (item) item.qty = (Number(item.qty) || 0) + (Number(log.qty) || 0);
+                } else {
+                    const objectTitle = target.includes(' (') ? target.slice(0, target.lastIndexOf(' (')) : target;
+                    const obj = serviceObjects.find(item => item.title === objectTitle);
+                    const item = obj?.items.find(item => item.productId === product.id || item.name === product.name);
+                    if (item) item.qty = (Number(item.qty) || 0) + (Number(log.qty) || 0);
+                }
+            }
+
+            auditLogs = auditLogs.filter(item => item.id !== logId);
+            saveAllData();
+            refreshUI();
+            showToast("Faqat tanlangan operatsiya o'chirildi.", "success");
         }
 
         // --- BOOTSTRAP ---
