@@ -12903,7 +12903,7 @@
             })[char]);
         }
 
-        function openActDocument(title, actNumber, detailsHtml, signatureLabels) {
+        function openActDocument({ title, actNumber, date, address, requestText, intro, inspection, finding, work, materialRows, totalValue, conclusion, signatures }) {
             const printWindow = window.open('', '_blank', 'width=900,height=700');
             if (!printWindow) {
                 showToast("Dalolatnomani ochish uchun brauzerda qalqib chiquvchi oynalarga ruxsat bering.", "error");
@@ -12918,38 +12918,87 @@
                     <title>${escapeHtml(title)} — ${escapeHtml(actNumber)}</title>
                     <style>
                         * { box-sizing: border-box; }
-                        body { margin: 0; padding: 32px; color: #172033; font: 14px Arial, sans-serif; }
-                        .sheet { max-width: 800px; margin: auto; }
-                        header { text-align: center; border-bottom: 2px solid #172033; padding-bottom: 16px; }
-                        h1 { margin: 0 0 8px; font-size: 23px; }
-                        h2 { margin: 24px 0 8px; font-size: 17px; }
-                        .meta { display: flex; justify-content: space-between; gap: 16px; margin: 18px 0; }
-                        .details { width: 100%; border-collapse: collapse; margin: 18px 0; }
-                        .details th, .details td { border: 1px solid #9aa3b2; padding: 9px; text-align: left; }
-                        .details th { background: #f0f3f7; }
-                        .right { text-align: right !important; white-space: nowrap; }
-                        .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 70px; }
-                        .signature { border-top: 1px solid #172033; padding-top: 8px; text-align: center; }
-                        .toolbar { max-width: 800px; margin: 0 auto 18px; text-align: right; }
+                        body { margin: 0; padding: 18mm; color: #111; font: 12pt "Times New Roman", serif; line-height: 1.35; }
+                        .sheet { max-width: 180mm; margin: auto; }
+                        header { text-align: center; margin-bottom: 14px; }
+                        h1 { margin: 18px 0 12px; font-size: 16pt; }
+                        h2 { margin: 17px 0 8px; font-size: 12pt; text-align: center; }
+                        p { margin: 7px 0; }
+                        .date { text-align: center; margin: 8px 0 18px; }
+                        .address { margin: 14px 0; }
+                        .center { text-align: center; font-weight: bold; margin: 14px 0 8px; }
+                        .material-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 10pt; }
+                        .material-table th, .material-table td { border: 1px solid #333; padding: 5px 6px; }
+                        .material-table th { text-align: center; }
+                        .right { text-align: right; white-space: nowrap; }
+                        .total { margin-top: 12px; font-weight: bold; }
+                        .signatures { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 35px; }
+                        .signature { white-space: pre; }
+                        .toolbar { max-width: 180mm; margin: 0 auto 12px; text-align: right; }
                         button { border: 0; border-radius: 6px; background: #1762ef; color: white; padding: 10px 18px; font-weight: bold; cursor: pointer; }
-                        @media print { body { padding: 0; } .toolbar { display: none; } }
+                        @page { size: A4; margin: 15mm; }
+                        @media print { body { padding: 0; font-size: 11pt; } .toolbar { display: none; } .sheet { max-width: none; } }
                     </style>
                 </head>
                 <body>
                     <div class="toolbar"><button onclick="window.print()">Chop etish</button></div>
                     <main class="sheet">
                         <header>
-                            <h1>EXCLUSIVE HOUSE SERVIC</h1>
-                            <div>${escapeHtml(title)}</div>
+                            <strong>AHOLI MUROJAATI</strong>
+                            <div class="date">«${escapeHtml(date.day)}» ${escapeHtml(date.month)} ${escapeHtml(date.year)}-yil</div>
                         </header>
-                        <div class="meta"><strong>Dalolatnoma №: ${escapeHtml(actNumber)}</strong><span>Sana: ${escapeHtml(new Date().toLocaleDateString('uz-UZ'))}</span></div>
-                        ${detailsHtml}
-                        <div class="signatures">${signatureLabels.map(label => `<div class="signature">${escapeHtml(label)}<br><br>F.I.O. va imzo</div>`).join('')}</div>
+                        <div class="address">${address}</div>
+                        <div class="center">MUROJAAT MAZMUNI:</div>
+                        <p>${requestText}</p>
+                        <p>Murojaatchining F.I.Sh.: ________________________________________________</p>
+                        <h1 class="center">DALOLATNOMA №${escapeHtml(actNumber)}</h1>
+                        <p>${intro}</p>
+                        <h2>1. O‘RGANISH NATIJALARI</h2>
+                        <p>${inspection}</p>
+                        <p>Aniqlangan holat: ${finding ? escapeHtml(finding) : '___________________________________________________________'}</p>
+                        <p>${work}</p>
+                        <h2>SARFLANGAN XOMASHYO VA MATERIALLAR</h2>
+                        <p>Ta’mirlash ishlarini amalga oshirish uchun quyidagi xomashyo va materiallardan foydalanildi:</p>
+                        <table class="material-table">
+                            <thead><tr><th>№</th><th>Xom-ashyo materiallar nomlanishi</th><th>O‘l/bir</th><th>Soni</th><th>Narxi</th><th>Summasi</th></tr></thead>
+                            <tbody>${materialRows}</tbody>
+                        </table>
+                        <p class="total">Jami sarflangan xomashyo va materiallar qiymati:<br>${escapeHtml(formatActAmount(totalValue))} (__________________________________________________) so‘m.</p>
+                        <h2>XULOSA</h2>
+                        <p>${conclusion}</p>
+                        <p>Ilova: bajarilgan ishlarning fotosuratlari — ____ varaq.</p>
+                        <h2>DALOLATNOMANI TUZUVCHILAR:</h2>
+                        <div class="signatures">${signatures.map(label => `<div class="signature">${escapeHtml(label)}:    ____________ _____________________________________</div>`).join('')}</div>
                     </main>
                     <script>window.addEventListener('load', () => setTimeout(() => window.print(), 250));<\/script>
                 </body>
                 </html>`);
             printWindow.document.close();
+        }
+
+        function actDateParts(dateValue) {
+            const date = dateValue ? new Date(`${dateValue}T00:00:00`) : new Date();
+            return {
+                day: String(date.getDate()).padStart(2, '0'),
+                month: date.toLocaleDateString('uz-UZ', { month: 'long' }),
+                year: date.getFullYear()
+            };
+        }
+
+        function actMaterialRow(index, name, unit, quantity, unitPrice) {
+            const lineTotal = Number(quantity) * Number(unitPrice);
+            return `<tr>
+                <td>${index}</td>
+                <td>${escapeHtml(name)}</td>
+                <td>${escapeHtml(unit)}</td>
+                <td class="right">${escapeHtml(quantity)}</td>
+                <td class="right">${escapeHtml(formatActAmount(unitPrice))}</td>
+                <td class="right">${escapeHtml(formatActAmount(lineTotal))}</td>
+            </tr>`;
+        }
+
+        function formatActAmount(value) {
+            return new Intl.NumberFormat('uz-UZ').format(Math.round(Number(value) || 0));
         }
 
         function printTransactionAct(logId) {
@@ -12958,35 +13007,35 @@
                 showToast("Dalolatnoma uchun operatsiya topilmadi.", "error");
                 return;
             }
-            const names = {
-                IN: 'Kirim dalolatnomasi',
-                ISSUE_TECH: 'Chiqim dalolatnomasi',
-                RETURN_TECH: 'Qaytarish dalolatnomasi',
-                DIRECT_SALE: 'Sotuv dalolatnomasi'
+            const operationLabels = {
+                IN: 'omborga kirim qilindi',
+                ISSUE_TECH: 'ob’ekt yoki ustaga chiqim qilindi',
+                RETURN_TECH: 'omborga qaytarildi',
+                DIRECT_SALE: 'mijozga sotildi'
             };
-            const title = names[log.type] || 'Operatsiya dalolatnomasi';
-            const actNumber = `ACT-${log.type}-${String(log.id).replace(/[^a-zA-Z0-9-]/g, '')}`;
-            const unitPrice = Number(log.unitPrice);
-            const totalValue = Number.isFinite(Number(log.totalValue))
-                ? Number(log.totalValue)
-                : Number.isFinite(unitPrice) ? Number(log.qty) * unitPrice : null;
-            const detailsHtml = `
-                <h2>Operatsiya ma'lumotlari</h2>
-                <table class="details">
-                    <tbody>
-                        <tr><th>Sana</th><td>${escapeHtml(log.date)}</td></tr>
-                        <tr><th>Mahsulot</th><td>${escapeHtml(log.productName)}</td></tr>
-                        <tr><th>Miqdor</th><td>${escapeHtml(log.qty)} ${escapeHtml(log.unit)}</td></tr>
-                        <tr><th>Bir dona narxi</th><td>${Number.isFinite(unitPrice) ? escapeHtml(formatMoney(unitPrice)) : '—'}</td></tr>
-                        <tr><th>Jami summa</th><td>${totalValue !== null ? escapeHtml(formatMoney(totalValue)) : '—'}</td></tr>
-                        <tr><th>${log.type === 'IN' ? 'Yetkazib beruvchi / Manba' : 'Qabul qiluvchi / Manzil'}</th><td>${escapeHtml(log.target)}</td></tr>
-                        <tr><th>Mas'ul xodim</th><td>${escapeHtml(log.byUser)}</td></tr>
-                    </tbody>
-                </table>`;
-            openActDocument(title, actNumber, detailsHtml, [
-                log.type === 'IN' ? 'Topshiruvchi' : 'Omborchi',
-                log.type === 'IN' ? 'Qabul qiluvchi' : 'Qabul qiluvchi / Mas’ul'
-            ]);
+            const actNumber = String(log.id).replace(/[^a-zA-Z0-9-]/g, '');
+            const unitPrice = Number(log.unitPrice) || 0;
+            const totalValue = Number(log.totalValue) || Number(log.qty) * unitPrice;
+            const isInbound = log.type === 'IN';
+            const address = `<p>Manzil: ${escapeHtml(log.target)} MFY</p><p>______-sonli ko‘p kvartirali uy, ______-yo‘lak, ______-xonadon</p>`;
+            const operationDescription = `${escapeHtml(log.productName)} mahsuloti ${escapeHtml(log.qty)} ${escapeHtml(log.unit)} miqdorda ${escapeHtml(operationLabels[log.type] || 'operatsiya qilindi')}.`;
+            openActDocument({
+                title: isInbound ? 'Kirim bo‘yicha dalolatnoma' : 'Chiqim bo‘yicha dalolatnoma',
+                actNumber,
+                date: actDateParts(log.date),
+                address,
+                requestText: '________________________________________________________________________',
+                intro: isInbound
+                    ? '“EXCLUSIVE HOUSE SERVICE BOSHQARUV SERVIS KOMPANIYASI” MChJ tomonidan omborga qabul qilingan xomashyo va materiallar kirimini rasmiylashtirish maqsadida ushbu dalolatnoma tuzildi.'
+                    : '“EXCLUSIVE HOUSE SERVICE BOSHQARUV SERVIS KOMPANIYASI” MChJ tomonidan ombordan chiqarilgan yoki qaytarilgan xomashyo va materiallar harakatini rasmiylashtirish maqsadida ushbu dalolatnoma tuzildi.',
+                inspection: `${operationDescription} Manba yoki qabul qiluvchi: ${escapeHtml(log.target)}.`,
+                finding: operationDescription,
+                work: `Mazkur operatsiyani rasmiylashtirgan mas’ul xodim: ${escapeHtml(log.byUser)}.`,
+                materialRows: actMaterialRow(1, log.productName, log.unit, log.qty, unitPrice),
+                totalValue,
+                conclusion: `${operationDescription} Dalolatnoma materiallar harakatini qayd etish va tegishli hisob-kitob hujjatlariga asos sifatida foydalanish uchun tuzildi.`,
+                signatures: isInbound ? ['Topshiruvchi', 'Qabul qiluvchi', 'Mas’ul xodim'] : ['Omborchi', 'Qabul qiluvchi', 'Mas’ul xodim']
+            });
         }
 
         function printObjectAct(objectId) {
@@ -12995,48 +13044,36 @@
                 showToast("Dalolatnoma uchun ob'ekt topilmadi.", "error");
                 return;
             }
-            const actNumber = `ACT-OBJ-${String(obj.id).replace(/[^a-zA-Z0-9-]/g, '')}`;
+            const actNumber = String(obj.id).replace(/[^a-zA-Z0-9-]/g, '');
             const rows = obj.items.length
-                ? obj.items.map(item => {
-                    const issuedQty = Number(item.issuedQty ?? item.qty);
-                    const returnedQty = Number(item.returnedQty ?? 0);
-                    const itemValue = Number(item.issuedValue ?? issuedQty * item.unitPrice);
-                    return `<tr>
-                        <td>${escapeHtml(item.name)}</td>
-                        <td>${escapeHtml(issuedQty)} ${escapeHtml(item.unit)}</td>
-                        <td>${escapeHtml(returnedQty)} ${escapeHtml(item.unit)}</td>
-                        <td>${escapeHtml(item.qty)} ${escapeHtml(item.unit)}</td>
-                        <td class="right">${escapeHtml(formatMoney(item.unitPrice))}</td>
-                        <td class="right">${escapeHtml(formatMoney(itemValue))}</td>
-                    </tr>`;
-                }).join('')
+                ? obj.items.map((item, index) => actMaterialRow(
+                    index + 1,
+                    item.name,
+                    item.unit,
+                    Number(item.issuedQty ?? item.qty) - Number(item.returnedQty ?? 0),
+                    item.unitPrice
+                )).join('')
                 : '<tr><td colspan="6">Ob’ektga material berilmagan.</td></tr>';
             const totalValue = obj.items.reduce((sum, item) =>
-                sum + Number(item.issuedValue ?? Number(item.issuedQty ?? item.qty) * item.unitPrice), 0);
-            const remainingValue = obj.items.reduce((sum, item) =>
-                sum + Number(item.qty) * Number(item.unitPrice), 0);
-            const detailsHtml = `
-                <h2>Ob'ekt ma'lumotlari</h2>
-                <table class="details">
-                    <tbody>
-                        <tr><th>Ob'ekt / manzil</th><td>${escapeHtml(obj.title)}</td></tr>
-                        <tr><th>Ish turi / izoh</th><td>${escapeHtml(obj.desc)}</td></tr>
-                        <tr><th>Mas'ul usta</th><td>${escapeHtml(obj.techName)}</td></tr>
-                        <tr><th>Ochilgan sana</th><td>${escapeHtml(obj.createdAt)}</td></tr>
-                        <tr><th>Holati</th><td>${obj.status === 'CLOSED' ? 'Yopilgan' : 'Faol'}</td></tr>
-                    </tbody>
-                </table>
-                <h2>Materiallar hisobi</h2>
-                <table class="details">
-                    <thead><tr><th>Mahsulot</th><th>Berildi</th><th>Qaytdi</th><th>Qoldi</th><th class="right">Birlik narxi</th><th class="right">Jami summa</th></tr></thead>
-                    <tbody>${rows}</tbody>
-                    <tfoot><tr><th colspan="5" class="right">Jami berilgan qiymati</th><th class="right">${escapeHtml(formatMoney(totalValue))}</th></tr>
-                    <tr><th colspan="5" class="right">Qolgan materiallar qiymati</th><th class="right">${escapeHtml(formatMoney(remainingValue))}</th></tr></tfoot>
-                </table>`;
-            openActDocument('Ob’ekt bo‘yicha dalolatnoma', actNumber, detailsHtml, [
-                'Omborchi',
-                `Mas'ul usta: ${obj.techName}`
-            ]);
+                sum + (Number(item.issuedQty ?? item.qty) - Number(item.returnedQty ?? 0)) * Number(item.unitPrice), 0);
+            const address = `<p>Manzil: ${escapeHtml(obj.title)} MFY</p><p>______-sonli ko‘p kvartirali uy, ______-yo‘lak, ______-xonadon</p>`;
+            openActDocument({
+                title: 'Ob’ekt bo‘yicha dalolatnoma',
+                actNumber,
+                date: actDateParts(obj.createdAt),
+                address,
+                requestText: '________________________________________________________________________',
+                intro: '“EXCLUSIVE HOUSE SERVICE BOSHQARUV SERVIS KOMPANIYASI” MChJ tomonidan O‘zbekiston Respublikasining “Ko‘p kvartirali uylarni boshqarish to‘g‘risida”gi O‘RQ-581-son Qonuni hamda O‘zbekiston Respublikasi Vazirlar Mahkamasining 2022-yil 3-yanvardagi 3-son “Ko‘p kvartirali uylarni boshqarish faoliyatini amalga oshirish qoidalarini tasdiqlash to‘g‘risida”gi qarori bilan tasdiqlangan qoidalar talablariga muvofiq, ko‘p kvartirali uyning umumiy mol-mulkini tegishli holatda saqlash, aniqlangan nosozliklarni bartaraf etish va joriy ta’mirlash ishlarini rasmiylashtirish maqsadida ushbu dalolatnoma tuzildi.',
+                inspection: `Dalolatnoma mazmuni shundan iboratki, ${escapeHtml(obj.title)} manzilidagi ko‘p kvartirali uy holati o‘rganildi. Ish turi: ${escapeHtml(obj.desc)}. Mas’ul usta: ${escapeHtml(obj.techName)}.`,
+                finding: obj.desc,
+                work: obj.status === 'CLOSED'
+                    ? 'O‘rganish natijasida belgilangan ishlar yakunlandi va ob’ekt yopildi.'
+                    : 'Ob’ektdagi ta’mirlash ishlari davom etmoqda; quyida berilgan va qaytarilgan materiallar hisobi keltirilgan.',
+                materialRows: rows,
+                totalValue,
+                conclusion: 'Mazkur dalolatnoma ko‘p kvartirali uyning umumiy mol-mulkida amalga oshirilgan ishlarni hamda sarflangan xomashyo va materiallarni tasdiqlash, tegishli buxgalteriya va hisobot hujjatlariga asos sifatida foydalanish uchun tuzildi.',
+                signatures: ['Dispetcher', 'Chilangar', 'Chilangar']
+            });
         }
 
         function initStorage() {
