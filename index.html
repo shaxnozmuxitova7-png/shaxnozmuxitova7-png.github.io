@@ -12903,6 +12903,142 @@
             })[char]);
         }
 
+        function openActDocument(title, actNumber, detailsHtml, signatureLabels) {
+            const printWindow = window.open('', '_blank', 'width=900,height=700');
+            if (!printWindow) {
+                showToast("Dalolatnomani ochish uchun brauzerda qalqib chiquvchi oynalarga ruxsat bering.", "error");
+                return;
+            }
+
+            printWindow.document.write(`<!doctype html>
+                <html lang="uz">
+                <head>
+                    <meta charset="utf-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    <title>${escapeHtml(title)} — ${escapeHtml(actNumber)}</title>
+                    <style>
+                        * { box-sizing: border-box; }
+                        body { margin: 0; padding: 32px; color: #172033; font: 14px Arial, sans-serif; }
+                        .sheet { max-width: 800px; margin: auto; }
+                        header { text-align: center; border-bottom: 2px solid #172033; padding-bottom: 16px; }
+                        h1 { margin: 0 0 8px; font-size: 23px; }
+                        h2 { margin: 24px 0 8px; font-size: 17px; }
+                        .meta { display: flex; justify-content: space-between; gap: 16px; margin: 18px 0; }
+                        .details { width: 100%; border-collapse: collapse; margin: 18px 0; }
+                        .details th, .details td { border: 1px solid #9aa3b2; padding: 9px; text-align: left; }
+                        .details th { background: #f0f3f7; }
+                        .right { text-align: right !important; white-space: nowrap; }
+                        .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 70px; }
+                        .signature { border-top: 1px solid #172033; padding-top: 8px; text-align: center; }
+                        .toolbar { max-width: 800px; margin: 0 auto 18px; text-align: right; }
+                        button { border: 0; border-radius: 6px; background: #1762ef; color: white; padding: 10px 18px; font-weight: bold; cursor: pointer; }
+                        @media print { body { padding: 0; } .toolbar { display: none; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="toolbar"><button onclick="window.print()">Chop etish</button></div>
+                    <main class="sheet">
+                        <header>
+                            <h1>EXCLUSIVE HOUSE SERVIC</h1>
+                            <div>${escapeHtml(title)}</div>
+                        </header>
+                        <div class="meta"><strong>Dalolatnoma №: ${escapeHtml(actNumber)}</strong><span>Sana: ${escapeHtml(new Date().toLocaleDateString('uz-UZ'))}</span></div>
+                        ${detailsHtml}
+                        <div class="signatures">${signatureLabels.map(label => `<div class="signature">${escapeHtml(label)}<br><br>F.I.O. va imzo</div>`).join('')}</div>
+                    </main>
+                    <script>window.addEventListener('load', () => setTimeout(() => window.print(), 250));<\/script>
+                </body>
+                </html>`);
+            printWindow.document.close();
+        }
+
+        function printTransactionAct(logId) {
+            const log = auditLogs.find(item => String(item.id) === String(logId));
+            if (!log) {
+                showToast("Dalolatnoma uchun operatsiya topilmadi.", "error");
+                return;
+            }
+            const names = {
+                IN: 'Kirim dalolatnomasi',
+                ISSUE_TECH: 'Chiqim dalolatnomasi',
+                RETURN_TECH: 'Qaytarish dalolatnomasi',
+                DIRECT_SALE: 'Sotuv dalolatnomasi'
+            };
+            const title = names[log.type] || 'Operatsiya dalolatnomasi';
+            const actNumber = `ACT-${log.type}-${String(log.id).replace(/[^a-zA-Z0-9-]/g, '')}`;
+            const unitPrice = Number(log.unitPrice);
+            const totalValue = Number.isFinite(Number(log.totalValue))
+                ? Number(log.totalValue)
+                : Number.isFinite(unitPrice) ? Number(log.qty) * unitPrice : null;
+            const detailsHtml = `
+                <h2>Operatsiya ma'lumotlari</h2>
+                <table class="details">
+                    <tbody>
+                        <tr><th>Sana</th><td>${escapeHtml(log.date)}</td></tr>
+                        <tr><th>Mahsulot</th><td>${escapeHtml(log.productName)}</td></tr>
+                        <tr><th>Miqdor</th><td>${escapeHtml(log.qty)} ${escapeHtml(log.unit)}</td></tr>
+                        <tr><th>Bir dona narxi</th><td>${Number.isFinite(unitPrice) ? escapeHtml(formatMoney(unitPrice)) : '—'}</td></tr>
+                        <tr><th>Jami summa</th><td>${totalValue !== null ? escapeHtml(formatMoney(totalValue)) : '—'}</td></tr>
+                        <tr><th>${log.type === 'IN' ? 'Yetkazib beruvchi / Manba' : 'Qabul qiluvchi / Manzil'}</th><td>${escapeHtml(log.target)}</td></tr>
+                        <tr><th>Mas'ul xodim</th><td>${escapeHtml(log.byUser)}</td></tr>
+                    </tbody>
+                </table>`;
+            openActDocument(title, actNumber, detailsHtml, [
+                log.type === 'IN' ? 'Topshiruvchi' : 'Omborchi',
+                log.type === 'IN' ? 'Qabul qiluvchi' : 'Qabul qiluvchi / Mas’ul'
+            ]);
+        }
+
+        function printObjectAct(objectId) {
+            const obj = serviceObjects.find(item => String(item.id) === String(objectId));
+            if (!obj) {
+                showToast("Dalolatnoma uchun ob'ekt topilmadi.", "error");
+                return;
+            }
+            const actNumber = `ACT-OBJ-${String(obj.id).replace(/[^a-zA-Z0-9-]/g, '')}`;
+            const rows = obj.items.length
+                ? obj.items.map(item => {
+                    const issuedQty = Number(item.issuedQty ?? item.qty);
+                    const returnedQty = Number(item.returnedQty ?? 0);
+                    const itemValue = Number(item.issuedValue ?? issuedQty * item.unitPrice);
+                    return `<tr>
+                        <td>${escapeHtml(item.name)}</td>
+                        <td>${escapeHtml(issuedQty)} ${escapeHtml(item.unit)}</td>
+                        <td>${escapeHtml(returnedQty)} ${escapeHtml(item.unit)}</td>
+                        <td>${escapeHtml(item.qty)} ${escapeHtml(item.unit)}</td>
+                        <td class="right">${escapeHtml(formatMoney(item.unitPrice))}</td>
+                        <td class="right">${escapeHtml(formatMoney(itemValue))}</td>
+                    </tr>`;
+                }).join('')
+                : '<tr><td colspan="6">Ob’ektga material berilmagan.</td></tr>';
+            const totalValue = obj.items.reduce((sum, item) =>
+                sum + Number(item.issuedValue ?? Number(item.issuedQty ?? item.qty) * item.unitPrice), 0);
+            const remainingValue = obj.items.reduce((sum, item) =>
+                sum + Number(item.qty) * Number(item.unitPrice), 0);
+            const detailsHtml = `
+                <h2>Ob'ekt ma'lumotlari</h2>
+                <table class="details">
+                    <tbody>
+                        <tr><th>Ob'ekt / manzil</th><td>${escapeHtml(obj.title)}</td></tr>
+                        <tr><th>Ish turi / izoh</th><td>${escapeHtml(obj.desc)}</td></tr>
+                        <tr><th>Mas'ul usta</th><td>${escapeHtml(obj.techName)}</td></tr>
+                        <tr><th>Ochilgan sana</th><td>${escapeHtml(obj.createdAt)}</td></tr>
+                        <tr><th>Holati</th><td>${obj.status === 'CLOSED' ? 'Yopilgan' : 'Faol'}</td></tr>
+                    </tbody>
+                </table>
+                <h2>Materiallar hisobi</h2>
+                <table class="details">
+                    <thead><tr><th>Mahsulot</th><th>Berildi</th><th>Qaytdi</th><th>Qoldi</th><th class="right">Birlik narxi</th><th class="right">Jami summa</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                    <tfoot><tr><th colspan="5" class="right">Jami berilgan qiymati</th><th class="right">${escapeHtml(formatMoney(totalValue))}</th></tr>
+                    <tr><th colspan="5" class="right">Qolgan materiallar qiymati</th><th class="right">${escapeHtml(formatMoney(remainingValue))}</th></tr></tfoot>
+                </table>`;
+            openActDocument('Ob’ekt bo‘yicha dalolatnoma', actNumber, detailsHtml, [
+                'Omborchi',
+                `Mas'ul usta: ${obj.techName}`
+            ]);
+        }
+
         function initStorage() {
             users = [];
             localStorage.removeItem('santech_erp_v2_users');
@@ -13846,6 +13982,9 @@
                         <td class="py-3 px-4 text-xs text-slate-600">${l.target}</td>
                         <td class="py-3 px-4 text-xs font-semibold text-slate-500"><i class="fa-solid fa-user-check text-blue-500 mr-1"></i>${l.byUser}</td>
                         <td class="py-3 px-4 text-right">
+                            <button onclick="printTransactionAct('${escapeHtml(l.id)}')" title="Ushbu operatsiya dalolatnomasini chop etish" class="px-2 py-1.5 text-blue-700 hover:text-white hover:bg-blue-600 border border-blue-200 rounded-lg">
+                                <i class="fa-solid fa-file-lines text-xs"></i> Dalolatnoma
+                            </button>
                             <button onclick="deleteTransactionLog('${escapeHtml(l.id)}')" title="Faqat shu operatsiyani o'chirish" class="px-2 py-1.5 text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-200 rounded-lg">
                                 <i class="fa-solid fa-trash text-xs"></i>
                             </button>
@@ -13974,6 +14113,9 @@
                                 <span class="text-xs text-slate-500 font-medium">Hozirgi qoldiq qiymati:</span>
                                 <span class="text-xs font-bold text-slate-700">${formatMoney(remainingSum)}</span>
                             </div>
+                            <button onclick="printObjectAct('${escapeHtml(obj.id)}')" class="w-full mb-2 py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold rounded-xl transition">
+                                <i class="fa-solid fa-file-lines mr-1"></i> Ob'ekt dalolatnomasi
+                            </button>
                             ${!isClosed ? `
                                 <button onclick="closeServiceObject('${obj.id}')" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">
                                     <i class="fa-solid fa-check-double mr-1"></i> Ob'ektni Yopish (Hisobni Yakunlash)
