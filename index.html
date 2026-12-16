@@ -12903,7 +12903,31 @@
             })[char]);
         }
 
-        function openActDocument({ date, address, materialRows, totalValue }) {
+        function openActDocument({
+            date,
+            address,
+            materialRows,
+            totalValue,
+            pageHeading = 'AHOLI MUROJAATI',
+            requestHeading = 'MUROJAAT MAZMUNI:',
+            requestText = '________________________________________________________________________',
+            personLabel = 'Murojaatchining F.I.Sh.',
+            personName = '',
+            intro = '“EXCLUSIVE HOUSE SERVICE BOSHQARUV SERVIS KOMPANIYASI” MChJ tomonidan O‘zbekiston Respublikasining “Ko‘p kvartirali uylarni boshqarish to‘g‘risida”gi O‘RQ-581-son Qonuni hamda O‘zbekiston Respublikasi Vazirlar Mahkamasining 2022-yil 3-yanvardagi 3-son “Ko‘p kvartirali uylarni boshqarish faoliyatini amalga oshirish qoidalarini tasdiqlash to‘g‘risida”gi qarori bilan tasdiqlangan qoidalar talablariga muvofiq, ko‘p kvartirali uyning umumiy mol-mulkini tegishli holatda saqlash, aniqlangan nosozliklarni bartaraf etish va joriy ta’mirlash ishlarini rasmiylashtirish maqsadida ushbu dalolatnoma tuzildi. Dalolatnoma mazmuni shundan iboratki, ______-sonli ko‘p kvartirali uyda aniqlangan nosozlik holatini o‘rganish maqsadida manzilga chiqilib, mavjud holat joyida ko‘zdan kechirildi va o‘rganildi.',
+            resultsHeading = '1. O‘RGANISH NATIJALARI',
+            inspection = 'O‘rganish jarayonida ko‘p kvartirali uyning umumiy foydalanishdagi qismida, jumladan, __________________________________________________________ qismida nosozlik holati mavjudligi aniqlandi.',
+            findingHeading = 'Aniqlangan holat:',
+            finding = '',
+            findingClass = 'finding-area',
+            work = 'Aniqlangan nosozlik ko‘p kvartirali uyning umumiy mol-mulkini lozim darajada saqlash va undan foydalanishni ta’minlash bilan bog‘liq bo‘lib, uni bartaraf etish uchun tegishli ta’mirlash ishlarini amalga oshirish zarur deb topildi.',
+            actionText = 'Aniqlangan nosozlikni bartaraf etish maqsadida quyidagi ta’mirlash ishlari amalga oshirildi:',
+            materialsHeading = 'SARFLANGAN XOMASHYO VA MATERIALLAR',
+            materialsIntro = 'Ta’mirlash ishlarini amalga oshirish uchun quyidagi xomashyo va materiallardan foydalanildi:',
+            totalLabel = 'Jami sarflangan xomashyo va materiallar qiymati:',
+            conclusion = 'O‘rganish natijasida aniqlangan nosozlikni bartaraf etish bo‘yicha tegishli ta’mirlash ishlari amalga oshirildi. Bajarilgan ishlar natijasida aniqlangan muammo bartaraf etildi va foydalanish uchun yaroqli holatga keltirildi. Mazkur dalolatnoma ko‘p kvartirali uyning umumiy mol-mulkida aniqlangan nosozlikni qayd etish, amalga oshirilgan ta’mirlash ishlarini, sarflangan xomashyo va materiallarni tasdiqlash hamda tegishli buxgalteriya va hisobot hujjatlariga asos sifatida foydalanish uchun tuzildi.',
+            attachment = 'Ilova: bajarilgan ta’mirlash ishlarining fotosuratlari — ____ varaq.',
+            signatures = ['Dispetcher', 'Chilangar', 'Chilangar']
+        }) {
             const printWindow = window.open('', '_blank', 'width=900,height=700');
             if (!printWindow) {
                 showToast("Dalolatnomani ochish uchun brauzerda qalqib chiquvchi oynalarga ruxsat bering.", "error");
@@ -12928,6 +12952,7 @@
                         .address { margin: 14px 0; }
                         .center { text-align: center; font-weight: bold; margin: 14px 0 8px; }
                         .finding-area { min-height: 65mm; margin: 10px 0 14px; }
+                        .finding-compact { min-height: 0; margin: 10px 0 14px; }
                         .material-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 10pt; }
                         .material-table th, .material-table td { border: 1px solid #333; padding: 5px 6px; }
                         .material-table th { text-align: center; }
@@ -12945,37 +12970,33 @@
                     <div class="toolbar"><button onclick="window.print()">Chop etish</button></div>
                     <main class="sheet">
                         <header>
-                            <strong>AHOLI MUROJAATI</strong>
+                            <strong>${escapeHtml(pageHeading)}</strong>
                             <div class="date">«${escapeHtml(date.day)}» ${escapeHtml(date.month)} ${escapeHtml(date.year)}-yil</div>
                         </header>
                         <div class="address">${address}</div>
-                        <div class="center">MUROJAAT MAZMUNI:</div>
-                        <p>________________________________________________________________________</p>
-                        <p>Murojaatchining F.I.Sh.: __________________________________________________</p>
+                        <div class="center">${escapeHtml(requestHeading)}</div>
+                        <p>${escapeHtml(requestText)}</p>
+                        <p>${escapeHtml(personLabel)}: ${escapeHtml(personName || '__________________________________________________')}</p>
                         <h1 class="center">DALOLATNOMA</h1>
-                        <p>“EXCLUSIVE HOUSE SERVICE BOSHQARUV SERVIS KOMPANIYASI” MChJ tomonidan O‘zbekiston Respublikasining “Ko‘p kvartirali uylarni boshqarish to‘g‘risida”gi O‘RQ-581-son Qonuni hamda O‘zbekiston Respublikasi Vazirlar Mahkamasining 2022-yil 3-yanvardagi 3-son “Ko‘p kvartirali uylarni boshqarish faoliyatini amalga oshirish qoidalarini tasdiqlash to‘g‘risida”gi qarori bilan tasdiqlangan qoidalar talablariga muvofiq, ko‘p kvartirali uyning umumiy mol-mulkini tegishli holatda saqlash, aniqlangan nosozliklarni bartaraf etish va joriy ta’mirlash ishlarini rasmiylashtirish maqsadida ushbu dalolatnoma tuzildi. Dalolatnoma mazmuni shundan iboratki, ______-sonli ko‘p kvartirali uyda aniqlangan nosozlik holatini o‘rganish maqsadida manzilga chiqilib, mavjud holat joyida ko‘zdan kechirildi va o‘rganildi.</p>
-                        <h2>1. O‘RGANISH NATIJALARI</h2>
-                        <p>O‘rganish jarayonida ko‘p kvartirali uyning umumiy foydalanishdagi qismida, jumladan, __________________________________________________________ qismida nosozlik holati mavjudligi aniqlandi.</p>
-                        <div class="finding-area"><strong>Aniqlangan holat:</strong></div>
-                        <p>Aniqlangan nosozlik ko‘p kvartirali uyning umumiy mol-mulkini lozim darajada saqlash va undan foydalanishni ta’minlash bilan bog‘liq bo‘lib, uni bartaraf etish uchun tegishli ta’mirlash ishlarini amalga oshirish zarur deb topildi.</p>
-                        <p>Aniqlangan nosozlikni bartaraf etish maqsadida quyidagi ta’mirlash ishlari amalga oshirildi:</p>
-                        <h2>SARFLANGAN XOMASHYO VA MATERIALLAR</h2>
-                        <p>Ta’mirlash ishlarini amalga oshirish uchun quyidagi xomashyo va materiallardan foydalanildi:</p>
+                        <p>${escapeHtml(intro)}</p>
+                        <h2>${escapeHtml(resultsHeading)}</h2>
+                        <p>${escapeHtml(inspection)}</p>
+                        <div class="${escapeHtml(findingClass)}"><strong>${escapeHtml(findingHeading)}</strong>${finding ? `<p>${escapeHtml(finding)}</p>` : ''}</div>
+                        <p>${escapeHtml(work)}</p>
+                        <p>${escapeHtml(actionText)}</p>
+                        <h2>${escapeHtml(materialsHeading)}</h2>
+                        <p>${escapeHtml(materialsIntro)}</p>
                         <table class="material-table">
                             <thead><tr><th>№</th><th>Xom-ashyo materiallar nomlanishi</th><th>O‘l/bir</th><th>Soni</th><th>Narxi</th><th>Summasi</th></tr></thead>
                             <tbody>${materialRows}</tbody>
                         </table>
-                        <p class="total">Jami sarflangan xomashyo va materiallar qiymati:<br>${escapeHtml(formatActAmount(totalValue))} (__________________________________________________) so‘m.</p>
+                        <p class="total">${escapeHtml(totalLabel)}<br>${escapeHtml(formatActAmount(totalValue))} (__________________________________________________) so‘m.</p>
                         <h2>6. XULOSA</h2>
-                        <p>O‘rganish natijasida aniqlangan nosozlikni bartaraf etish bo‘yicha tegishli ta’mirlash ishlari amalga oshirildi.</p>
-                        <p>Bajarilgan ishlar natijasida aniqlangan muammo bartaraf etildi va foydalanish uchun yaroqli holatga keltirildi.</p>
-                        <p>Mazkur dalolatnoma ko‘p kvartirali uyning umumiy mol-mulkida aniqlangan nosozlikni qayd etish, amalga oshirilgan ta’mirlash ishlarini, sarflangan xomashyo va materiallarni tasdiqlash hamda tegishli buxgalteriya va hisobot hujjatlariga asos sifatida foydalanish uchun tuzildi.</p>
-                        <p>Ilova: bajarilgan ta’mirlash ishlarining fotosuratlari — ____ varaq.</p>
+                        <p>${escapeHtml(conclusion)}</p>
+                        <p>${escapeHtml(attachment)}</p>
                         <h2>DALOLATNOMANI TUZUVCHILAR:</h2>
                         <div class="signatures">
-                            <div class="signature">Dispetcher:    ____________ _____________________________________</div>
-                            <div class="signature">Chilangar:     ____________ _____________________________________</div>
-                            <div class="signature">Chilangar:     ____________ _____________________________________</div>
+                            ${signatures.map(label => `<div class="signature">${escapeHtml(label)}:    ____________ _____________________________________</div>`).join('')}
                         </div>
                     </main>
                     <script>window.addEventListener('load', () => setTimeout(() => window.print(), 250));<\/script>
@@ -13017,8 +13038,52 @@
             }
             const unitPrice = Number(log.unitPrice) || 0;
             const totalValue = Number(log.totalValue) || Number(log.qty) * unitPrice;
-            const address = `<p>Manzil: ______________________ MFY</p><p>______-sonli ko‘p kvartirali uyning ______-yo‘lagi, ______-xonadoni</p>`;
+            const isInbound = log.type === 'IN';
+            const isReturn = log.type === 'RETURN_TECH';
+            const destinationLabel = isInbound ? 'Yetkazib beruvchi' : isReturn ? 'Qaytaruvchi' : 'Qabul qiluvchi / manzil';
+            const address = `<p>Ombor: Exclusive House Servic</p><p>${destinationLabel}: ${escapeHtml(log.target)}</p>`;
+            const actionLabel = isInbound
+                ? 'omborga qabul qilindi'
+                : isReturn
+                    ? 'omborga qaytarildi'
+                    : log.type === 'DIRECT_SALE'
+                        ? 'mijozga sotildi'
+                        : 'ob’ekt yoki ustaga topshirildi';
+            const itemDescription = `${log.productName} — ${log.qty} ${log.unit}; bir dona narxi ${formatActAmount(unitPrice)} so‘m; jami ${formatActAmount(totalValue)} so‘m.`;
+            const operationIntro = isInbound
+                ? '“EXCLUSIVE HOUSE SERVICE” omboriga yetkazib beruvchidan kelgan xomashyo va materiallarni miqdori hamda qiymati bo‘yicha qabul qilishni rasmiylashtirish uchun ushbu dalolatnoma tuzildi.'
+                : isReturn
+                    ? 'Usta yoki ob’ektdan omborga qaytarilgan xomashyo va materiallarni qabul qilishni rasmiylashtirish uchun ushbu dalolatnoma tuzildi.'
+                    : 'Ombordan ob’ektga, ustaga yoki mijozga berilgan xomashyo va materiallar harakatini rasmiylashtirish uchun ushbu dalolatnoma tuzildi.';
+            const operationConclusion = isInbound
+                ? `Ko‘rsatilgan material ${log.qty} ${log.unit} miqdorida omborga qabul qilindi. Qabul qilingan materiallar ombor hisobiga kiritish uchun tasdiqlandi.`
+                : isReturn
+                    ? `Ko‘rsatilgan material ${log.qty} ${log.unit} miqdorida ${log.target}dan qaytarib olinib, omborga qabul qilindi.`
+                    : `Ko‘rsatilgan material ${log.qty} ${log.unit} miqdorida ${log.target}ga ${log.type === 'DIRECT_SALE' ? 'sotildi' : 'topshirildi'}. Materiallar harakati ombor hisobida qayd etildi.`;
             openActDocument({
+                pageHeading: isInbound ? 'OMBORGA KIRIM' : isReturn ? 'OMBORGA QAYTARISH' : 'OMBORDAN CHIQIM',
+                requestHeading: isInbound ? 'KIRIM MA’LUMOTI:' : isReturn ? 'QAYTARISH MA’LUMOTI:' : 'CHIQIM MA’LUMOTI:',
+                requestText: `${itemDescription} Operatsiya: ${actionLabel}.`,
+                personLabel: 'Mas’ul xodim',
+                personName: log.byUser,
+                intro: operationIntro,
+                resultsHeading: isInbound ? '1. KIRIM NATIJALARI' : isReturn ? '1. QAYTARISH NATIJALARI' : '1. CHIQIM NATIJALARI',
+                inspection: `${itemDescription} ${destinationLabel}: ${log.target}.`,
+                findingHeading: isInbound ? 'Qabul qilingan holat:' : isReturn ? 'Qaytarilgan holat:' : 'Topshirilgan holat:',
+                finding: itemDescription,
+                findingClass: 'finding-compact',
+                work: `Operatsiya ${log.date} sanasida ${log.byUser} tomonidan rasmiylashtirildi.`,
+                actionText: `${isInbound ? 'Omborga kirim qilingan' : isReturn ? 'Omborga qaytarilgan' : 'Ombordan chiqarilgan'} materiallar ro‘yxati:`,
+                materialsHeading: isInbound ? 'OMBORGA KIRIM QILINGAN XOMASHYO VA MATERIALLAR' : isReturn ? 'OMBORGA QAYTARILGAN XOMASHYO VA MATERIALLAR' : 'OMBORDAN CHIQARILGAN XOMASHYO VA MATERIALLAR',
+                materialsIntro: 'Ushbu operatsiya bo‘yicha qabul qilingan yoki topshirilgan xomashyo va materiallar:',
+                totalLabel: 'Jami operatsiya qiymati:',
+                conclusion: operationConclusion,
+                attachment: 'Ilova: kirim-chiqimni tasdiqlovchi hujjatlar — ____ varaq.',
+                signatures: isInbound
+                    ? ['Yetkazib beruvchi', 'Omborchi', 'Qabul qiluvchi']
+                    : isReturn
+                        ? ['Topshiruvchi', 'Omborchi', 'Mas’ul xodim']
+                        : ['Omborchi', 'Qabul qiluvchi', 'Mas’ul xodim'],
                 date: actDateParts(log.date),
                 address,
                 materialRows: actMaterialRow(1, log.productName, log.unit, log.qty, unitPrice),
