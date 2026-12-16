@@ -631,21 +631,13 @@
                             </div>
 
                             <form onsubmit="submitInboundOp(event)" class="space-y-4">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Santexnika mahsuloti *</label>
-                                    <input id="op-in-product-search" type="search" oninput="filterProductDropdown('op-in-product-search','op-in-product')" placeholder="Mahsulot nomini izlash..." class="w-full mb-2 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm">
-                                    <select id="op-in-product" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="block text-xs font-semibold text-slate-700">Mahsulotlar *</label>
+                                    <button type="button" onclick="addOperationItemRow('op-in')" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-lg">
+                                        <i class="fa-solid fa-plus mr-1"></i> Yana tovar
+                                    </button>
                                 </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Miqdori *</label>
-                                        <input type="number" id="op-in-qty" min="1" step="any" required placeholder="100" oninput="updateOperationTotal('op-in')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bir dona narxi (so'm) *</label>
-                                        <input type="number" id="op-in-unit-price" min="0.01" step="any" required placeholder="Masalan: 25 000" oninput="updateOperationTotal('op-in')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                    </div>
-                                </div>
+                                <div id="op-in-items" class="space-y-3"></div>
                                 <p class="text-xs text-slate-500">Jami summa: <strong id="op-in-total" class="text-slate-800">0 so'm</strong></p>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Sana *</label>
@@ -760,22 +752,13 @@
                                     <input type="text" id="op-out-client" placeholder="Masalan: Mijoz Alisher (+998 90 123-45-67)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 </div>
 
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Santexnika mahsuloti *</label>
-                                    <input id="op-out-product-search" type="search" oninput="filterProductDropdown('op-out-product-search','op-out-product')" placeholder="Mahsulot nomini izlash..." class="w-full mb-2 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm">
-                                    <select id="op-out-product" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="block text-xs font-semibold text-slate-700">Mahsulotlar *</label>
+                                    <button type="button" onclick="addOperationItemRow('op-out')" class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold rounded-lg">
+                                        <i class="fa-solid fa-plus mr-1"></i> Yana tovar
+                                    </button>
                                 </div>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Miqdori *</label>
-                                        <input type="number" id="op-out-qty" min="1" step="any" required placeholder="20" oninput="updateOperationTotal('op-out')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bir dona narxi (so'm) *</label>
-                                        <input type="number" id="op-out-unit-price" min="0.01" step="any" required placeholder="Masalan: 30 000" oninput="updateOperationTotal('op-out')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                    </div>
-                                </div>
+                                <div id="op-out-items" class="space-y-3"></div>
                                 <p class="text-xs text-slate-500">Jami summa: <strong id="op-out-total" class="text-slate-800">0 so'm</strong></p>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Sana *</label>
@@ -12875,6 +12858,7 @@
         let currentUser = null;
         let chartInstance = null;
         let ordersPage = 1;
+        let operationBatchCounter = 0;
         let operationalDataClearedOnThisLoad = false;
         const OPERATIONAL_RESET_KEY = 'exclusive_house_servic_operational_reset_v1';
         const STOCK_2025_IMPORT_KEY = 'exclusive_house_servic_2025_stock_import_v2';
@@ -13036,8 +13020,11 @@
                 showToast("Dalolatnoma uchun operatsiya topilmadi.", "error");
                 return;
             }
-            const unitPrice = Number(log.unitPrice) || 0;
-            const totalValue = Number(log.totalValue) || Number(log.qty) * unitPrice;
+            const batchLogs = log.batchId
+                ? auditLogs.filter(item => item.batchId === log.batchId && item.type === log.type)
+                : [log];
+            const totalValue = batchLogs.reduce((sum, item) =>
+                sum + (Number(item.totalValue) || Number(item.qty) * (Number(item.unitPrice) || 0)), 0);
             const isInbound = log.type === 'IN';
             const isReturn = log.type === 'RETURN_TECH';
             const destinationLabel = isInbound ? 'Yetkazib beruvchi' : isReturn ? 'Qaytaruvchi' : 'Qabul qiluvchi / manzil';
@@ -13049,7 +13036,15 @@
                     : log.type === 'DIRECT_SALE'
                         ? 'mijozga sotildi'
                         : 'ob’ekt yoki ustaga topshirildi';
-            const itemDescription = `${log.productName} — ${log.qty} ${log.unit}; bir dona narxi ${formatActAmount(unitPrice)} so‘m; jami ${formatActAmount(totalValue)} so‘m.`;
+            const itemDescription = batchLogs.length === 1
+                ? `${log.productName} — ${log.qty} ${log.unit}; bir dona narxi ${formatActAmount(log.unitPrice)} so‘m; jami ${formatActAmount(totalValue)} so‘m.`
+                : `${batchLogs.length} turdagi tovar, jami ${formatActAmount(totalValue)} so‘m.`;
+            const materialRows = batchLogs.map((item, index) =>
+                actMaterialRow(index + 1, item.productName, item.unit, item.qty, item.unitPrice)
+            ).join('');
+            const itemDetails = batchLogs.map(item =>
+                `${item.productName} — ${item.qty} ${item.unit}; dona narxi ${formatActAmount(item.unitPrice)} so‘m; jami ${formatActAmount(item.totalValue ?? item.qty * item.unitPrice)} so‘m`
+            ).join('; ');
             const operationIntro = isInbound
                 ? '“EXCLUSIVE HOUSE SERVICE” omboriga yetkazib beruvchidan kelgan xomashyo va materiallarni miqdori hamda qiymati bo‘yicha qabul qilishni rasmiylashtirish uchun ushbu dalolatnoma tuzildi.'
                 : isReturn
@@ -13068,9 +13063,9 @@
                 personName: log.byUser,
                 intro: operationIntro,
                 resultsHeading: isInbound ? '1. KIRIM NATIJALARI' : isReturn ? '1. QAYTARISH NATIJALARI' : '1. CHIQIM NATIJALARI',
-                inspection: `${itemDescription} ${destinationLabel}: ${log.target}.`,
+                inspection: `${itemDetails} ${destinationLabel}: ${log.target}.`,
                 findingHeading: isInbound ? 'Qabul qilingan holat:' : isReturn ? 'Qaytarilgan holat:' : 'Topshirilgan holat:',
-                finding: itemDescription,
+                finding: itemDetails,
                 findingClass: 'finding-compact',
                 work: `Operatsiya ${log.date} sanasida ${log.byUser} tomonidan rasmiylashtirildi.`,
                 actionText: `${isInbound ? 'Omborga kirim qilingan' : isReturn ? 'Omborga qaytarilgan' : 'Ombordan chiqarilgan'} materiallar ro‘yxati:`,
@@ -13086,7 +13081,7 @@
                         : ['Omborchi', 'Qabul qiluvchi', 'Mas’ul xodim'],
                 date: actDateParts(log.date),
                 address,
-                materialRows: actMaterialRow(1, log.productName, log.unit, log.qty, unitPrice),
+                materialRows,
                 totalValue
             });
         }
@@ -13775,9 +13770,17 @@
         // --- 8. WAREHOUSE OPERATIONS ---
         function populateDropdowns() {
             const prodOpts = products.map(p => `<option value="${p.id}">[${p.sku}] ${p.name} (${p.spec}) — Qoldiq: ${p.qty} ${p.unit}</option>`).join('');
-            document.getElementById('op-in-product').innerHTML = prodOpts;
-            document.getElementById('op-out-product').innerHTML = prodOpts;
             document.getElementById('lbl-select').innerHTML = prodOpts;
+            ['op-in', 'op-out'].forEach(prefix => {
+                const container = document.getElementById(`${prefix}-items`);
+                if (!container.children.length) addOperationItemRow(prefix);
+                container.querySelectorAll('.op-item-row').forEach(row => {
+                    const select = row.querySelector('.op-item-product');
+                    const selectedId = select.value;
+                    updateOperationProductOptions(row, selectedId);
+                });
+                updateOperationTotal(prefix);
+            });
 
             const activeObjs = serviceObjects.filter(o => o.status === 'ACTIVE');
             const objOpts = activeObjs.length > 0
@@ -13790,18 +13793,96 @@
             document.getElementById('op-out-tech').innerHTML = techs.map(t => `<option value="${t.fullName}">${t.fullName} (${t.phone})</option>`).join('');
         }
 
-        function filterProductDropdown(searchId, selectId) {
-            const query = (document.getElementById(searchId)?.value || '').trim().toLowerCase();
-            const select = document.getElementById(selectId);
-            const selected = select.value;
+        function updateOperationProductOptions(row, selectedId = '') {
+            const search = row.querySelector('.op-item-search').value.trim().toLowerCase();
+            const select = row.querySelector('.op-item-product');
             const matches = products.filter(product =>
-                !query || [product.sku, product.name, product.spec, product.brand, product.category]
-                    .join(' ').toLowerCase().includes(query)
+                !search || [product.sku, product.name, product.spec, product.brand, product.category]
+                    .join(' ').toLowerCase().includes(search)
             );
             select.innerHTML = matches.length
                 ? matches.map(product => `<option value="${escapeHtml(product.id)}">[${escapeHtml(product.sku)}] ${escapeHtml(product.name)} (${escapeHtml(product.spec)}) — Qoldiq: ${product.qty} ${escapeHtml(product.unit)}</option>`).join('')
-                : `<option value="">Mos mahsulot topilmadi</option>`;
-            if (matches.some(product => product.id === selected)) select.value = selected;
+                : '<option value="">Mos mahsulot topilmadi</option>';
+            if (matches.some(product => String(product.id) === String(selectedId))) select.value = selectedId;
+        }
+
+        function addOperationItemRow(prefix, productId = '') {
+            const container = document.getElementById(`${prefix}-items`);
+            if (!container) return;
+            const row = document.createElement('div');
+            row.className = 'op-item-row rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3';
+            row.dataset.operationPrefix = prefix;
+            row.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <strong class="op-item-number text-xs text-slate-500"></strong>
+                    <button type="button" onclick="removeOperationItemRow(this)" title="Tovar qatorini o'chirish" class="op-item-remove px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+                <div>
+                    <input type="search" class="op-item-search w-full mb-2 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm" oninput="filterOperationItemRow(this)" placeholder="Mahsulot nomini izlash...">
+                    <select class="op-item-product w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm" required onchange="setOperationItemDefaultPrice(this)"></select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Miqdori *</label>
+                        <input type="number" class="op-item-qty w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm" min="0.01" step="any" required placeholder="Miqdor" oninput="updateOperationTotal('${prefix}')">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bir dona narxi (so'm) *</label>
+                        <input type="number" class="op-item-unit-price w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm" min="0.01" step="any" required placeholder="Narxi" oninput="updateOperationTotal('${prefix}')">
+                    </div>
+                </div>
+                <p class="text-right text-xs text-slate-500">Qator jami: <strong class="op-item-line-total text-slate-800">0 so'm</strong></p>`;
+            container.appendChild(row);
+            updateOperationProductOptions(row, productId);
+            if (row.querySelector('.op-item-product').value) setOperationItemDefaultPrice(row.querySelector('.op-item-product'));
+            updateOperationItemRowControls(container);
+            updateOperationTotal(prefix);
+        }
+
+        function updateOperationItemRowControls(container) {
+            const rows = [...container.querySelectorAll('.op-item-row')];
+            rows.forEach((row, index) => {
+                row.querySelector('.op-item-number').textContent = `${index + 1}-tovar`;
+                row.querySelector('.op-item-remove').disabled = rows.length === 1;
+                row.querySelector('.op-item-remove').classList.toggle('opacity-40', rows.length === 1);
+            });
+        }
+
+        function removeOperationItemRow(button) {
+            const row = button.closest('.op-item-row');
+            const container = row?.parentElement;
+            if (!row || !container || container.children.length <= 1) return;
+            const prefix = row.dataset.operationPrefix;
+            row.remove();
+            updateOperationItemRowControls(container);
+            updateOperationTotal(prefix);
+        }
+
+        function filterOperationItemRow(searchInput) {
+            const row = searchInput.closest('.op-item-row');
+            updateOperationProductOptions(row, row.querySelector('.op-item-product').value);
+        }
+
+        function setOperationItemDefaultPrice(select) {
+            const row = select.closest('.op-item-row');
+            const product = products.find(item => String(item.id) === String(select.value));
+            if (!row || !product) return;
+            const priceInput = row.querySelector('.op-item-unit-price');
+            const prefix = row.dataset.operationPrefix;
+            priceInput.value = prefix === 'op-in'
+                ? (product.buyPrice || '')
+                : (product.sellPrice || '');
+            updateOperationTotal(prefix);
+        }
+
+        function getOperationFormItems(prefix) {
+            return [...document.querySelectorAll(`#${prefix}-items .op-item-row`)].map(row => ({
+                productId: row.querySelector('.op-item-product').value,
+                qty: parseFloat(row.querySelector('.op-item-qty').value),
+                unitPrice: parseFloat(row.querySelector('.op-item-unit-price').value)
+            }));
         }
 
         function toggleOutTargetField() {
@@ -13821,81 +13902,97 @@
         }
 
         function updateOperationTotal(prefix) {
-            const qty = parseFloat(document.getElementById(`${prefix}-qty`).value);
-            const unitPrice = parseFloat(document.getElementById(`${prefix}-unit-price`).value);
-            const total = Number.isFinite(qty) && Number.isFinite(unitPrice) ? qty * unitPrice : 0;
+            const rows = [...document.querySelectorAll(`#${prefix}-items .op-item-row`)];
+            let total = 0;
+            rows.forEach(row => {
+                const qty = parseFloat(row.querySelector('.op-item-qty').value);
+                const unitPrice = parseFloat(row.querySelector('.op-item-unit-price').value);
+                const lineTotal = Number.isFinite(qty) && Number.isFinite(unitPrice) ? qty * unitPrice : 0;
+                row.querySelector('.op-item-line-total').textContent = formatMoney(lineTotal);
+                total += lineTotal;
+            });
             document.getElementById(`${prefix}-total`).textContent = formatMoney(total);
+        }
+
+        function resetOperationItemRows(prefix) {
+            const container = document.getElementById(`${prefix}-items`);
+            container.replaceChildren();
+            addOperationItemRow(prefix);
+        }
+
+        function createOperationBatchId() {
+            operationBatchCounter += 1;
+            return `batch-${Date.now()}-${operationBatchCounter}`;
         }
 
         function submitInboundOp(e) {
             e.preventDefault();
-            const prodId = document.getElementById('op-in-product').value;
-            const qty = parseFloat(document.getElementById('op-in-qty').value);
-            const unitPrice = parseFloat(document.getElementById('op-in-unit-price').value);
             const date = document.getElementById('op-in-date').value;
             const source = document.getElementById('op-in-source').value.trim();
-
-            const prod = products.find(p => p.id === prodId);
-            if (!prod) {
-                showToast("Iltimos, mahsulotni tanlang!", "error");
-                return;
-            }
-            if (!Number.isFinite(qty) || qty <= 0) {
-                showToast("Kirim miqdori 0 dan katta bo'lishi kerak!", "error");
-                return;
-            }
-            if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
-                showToast("Bir dona kirim narxi 0 dan katta bo'lishi kerak!", "error");
-                return;
-            }
+            const items = getOperationFormItems('op-in');
             if (!date || !source) {
                 showToast("Sana va yetkazib beruvchi maydonini to'ldiring!", "error");
                 return;
             }
+            if (!items.length || items.some(item => !products.some(product => String(product.id) === String(item.productId)))) {
+                showToast("Har bir qatorda mahsulotni tanlang.", "error");
+                return;
+            }
+            if (items.some(item => !Number.isFinite(item.qty) || item.qty <= 0)) {
+                showToast("Har bir tovarning miqdori 0 dan katta bo'lishi kerak.", "error");
+                return;
+            }
+            if (items.some(item => !Number.isFinite(item.unitPrice) || item.unitPrice <= 0)) {
+                showToast("Har bir tovarning dona narxi 0 dan katta bo'lishi kerak.", "error");
+                return;
+            }
 
-            prod.qty += qty;
-            prod.buyPrice = unitPrice;
-            auditLogs.push({
-                id: 'l' + Date.now(),
-                date,
-                type: 'IN',
-                productId: prod.id,
-                productName: prod.name,
-                qty,
-                unit: prod.unit,
-                unitPrice,
-                totalValue: qty * unitPrice,
-                target: source,
-                byUser: currentUser.fullName
+            const batchId = createOperationBatchId();
+            const timestamp = `${Date.now()}-${operationBatchCounter}`;
+            items.forEach((item, index) => {
+                const product = products.find(entry => String(entry.id) === String(item.productId));
+                product.qty += item.qty;
+                product.buyPrice = item.unitPrice;
+                auditLogs.push({
+                    id: `l${timestamp}-${index + 1}`,
+                    batchId,
+                    date,
+                    type: 'IN',
+                    productId: product.id,
+                    productName: product.name,
+                    qty: item.qty,
+                    unit: product.unit,
+                    unitPrice: item.unitPrice,
+                    totalValue: item.qty * item.unitPrice,
+                    target: source,
+                    byUser: currentUser.fullName
+                });
             });
 
             saveAllData();
             e.target.reset();
+            resetOperationItemRows('op-in');
             setTodayDates();
-            updateOperationTotal('op-in');
             refreshUI();
-            showToast(`+${qty} ${prod.unit} "${prod.name}" omborga kirim qilindi.`, "success");
+            showToast(`${items.length} turdagi tovar omborga kirim qilindi.`, "success");
         }
 
         function submitOutboundOp(e) {
             e.preventDefault();
             const mode = document.querySelector('input[name="op-out-mode"]:checked').value;
-            const prodId = document.getElementById('op-out-product').value;
-            const qty = parseFloat(document.getElementById('op-out-qty').value);
-            const unitPrice = parseFloat(document.getElementById('op-out-unit-price').value);
+            const items = getOperationFormItems('op-out');
             const date = document.getElementById('op-out-date').value;
 
-            const prod = products.find(p => p.id === prodId);
-            if (!prod) {
-                showToast("Iltimos, mahsulotni tanlang!", "error");
+            if (!items.length || items.some(item => !products.some(product => String(product.id) === String(item.productId)))) {
+                showToast("Har bir qatorda mahsulotni tanlang.", "error");
                 return;
             }
-            if (!Number.isFinite(qty) || qty <= 0) {
-                showToast("Operatsiya miqdori 0 dan katta bo'lishi kerak!", "error");
+            if (items.some(item => !Number.isFinite(item.qty) || item.qty <= 0)) {
+                showToast("Har bir tovarning miqdori 0 dan katta bo'lishi kerak.", "error");
                 return;
             }
-            if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
-                showToast("Bir dona chiqim narxi 0 dan katta bo'lishi kerak!", "error");
+            if (items.some(item => !Number.isFinite(item.unitPrice) || item.unitPrice <= 0)) {
+                showToast("Har bir tovarning dona narxi 0 dan katta bo'lishi kerak.", "error");
                 return;
             }
             if (!date) {
@@ -13903,41 +14000,28 @@
                 return;
             }
 
+            const quantitiesByProduct = new Map();
+            items.forEach(item => {
+                quantitiesByProduct.set(item.productId, (quantitiesByProduct.get(item.productId) || 0) + item.qty);
+            });
+            let targetName = '';
+            let targetItems = null;
+            let obj = null;
+            let techStock = null;
+
             if (mode === 'DIRECT_SALE') {
-                const client = document.getElementById('op-out-client').value.trim() || 'Naqd xaridor';
-                if (prod.qty < qty) {
-                    showToast(`Omborda yetarli qoldiq yo'q! Mavjud: ${prod.qty} ${prod.unit}`, "error");
-                    return;
-                }
-                prod.qty -= qty;
-                auditLogs.push({
-                    id: 'l' + Date.now(),
-                    date,
-                    type: 'DIRECT_SALE',
-                    productId: prod.id,
-                    productName: prod.name,
-                    qty,
-                    unit: prod.unit,
-                    unitPrice,
-                    totalValue: qty * unitPrice,
-                    target: client,
-                    byUser: currentUser.fullName
-                });
-                showToast(`Mijozga sotuv rasmiylashtirildi: -${qty} ${prod.unit}`, "success");
+                targetName = document.getElementById('op-out-client').value.trim() || 'Naqd xaridor';
             } else {
                 const targetType = document.querySelector('input[name="op-out-target"]:checked').value;
-                let targetName = '';
-                let obj = null;
-                let techStock = null;
-
                 if (targetType === 'OBJECT') {
                     const objId = document.getElementById('op-out-object').value;
-                    obj = serviceObjects.find(o => o.id === objId);
+                    obj = serviceObjects.find(entry => entry.id === objId && entry.status === 'ACTIVE');
                     if (!obj) {
                         showToast("Iltimos, faol ob'ektni tanlang!", "error");
                         return;
                     }
                     targetName = `${obj.title} (${obj.techName})`;
+                    targetItems = obj.items;
                 } else {
                     const techName = document.getElementById('op-out-tech').value;
                     if (!techName) {
@@ -13945,90 +14029,100 @@
                         return;
                     }
                     targetName = `Usta: ${techName}`;
-                    techStock = technicianMaterials.find(t => t.techName === techName);
+                    techStock = technicianMaterials.find(entry => entry.techName === techName);
+                    targetItems = techStock?.items || [];
                 }
+            }
 
-                if (mode === 'ISSUE_TECH') {
-                    if (prod.qty < qty) {
-                        showToast(`Omborda yetarli qoldiq yo'q! Mavjud: ${prod.qty} ${prod.unit}`, "error");
+            if (mode === 'ISSUE_TECH' || mode === 'DIRECT_SALE') {
+                for (const [productId, requestedQty] of quantitiesByProduct) {
+                    const product = products.find(entry => String(entry.id) === String(productId));
+                    if (product.qty < requestedQty) {
+                        showToast(`Omborda yetarli qoldiq yo'q: ${product.name}. Mavjud: ${product.qty} ${product.unit}`, "error");
                         return;
                     }
-                    prod.qty -= qty;
-                    if (targetType === 'TECH' && !techStock) {
-                        techStock = { techName: document.getElementById('op-out-tech').value, items: [] };
-                        technicianMaterials.push(techStock);
+                }
+            } else if (mode === 'RETURN_TECH') {
+                for (const [productId, requestedQty] of quantitiesByProduct) {
+                    const product = products.find(entry => String(entry.id) === String(productId));
+                    const item = targetItems.find(entry => String(entry.productId) === String(productId));
+                    if (!item || item.qty < requestedQty) {
+                        showToast(`“${product.name}” mahsulotidan qaytarish uchun yetarli qoldiq yo'q.`, "error");
+                        return;
                     }
-                    const targetItems = targetType === 'OBJECT' ? obj.items : techStock.items;
-                    const existingItem = targetItems.find(i => i.productId === prod.id);
+                }
+            } else {
+                showToast("Chiqim turini tekshiring.", "error");
+                return;
+            }
+
+            if (mode === 'ISSUE_TECH' && document.querySelector('input[name="op-out-target"]:checked').value === 'TECH' && !techStock) {
+                techStock = { techName: document.getElementById('op-out-tech').value, items: [] };
+                technicianMaterials.push(techStock);
+                targetItems = techStock.items;
+            }
+
+            const batchId = createOperationBatchId();
+            const timestamp = `${Date.now()}-${operationBatchCounter}`;
+            items.forEach((item, index) => {
+                const product = products.find(entry => String(entry.id) === String(item.productId));
+                let type = mode;
+                if (mode === 'DIRECT_SALE') {
+                    product.qty -= item.qty;
+                    type = 'DIRECT_SALE';
+                } else if (mode === 'ISSUE_TECH') {
+                    product.qty -= item.qty;
+                    const existingItem = targetItems.find(entry => String(entry.productId) === String(product.id));
                     if (existingItem) {
-                        existingItem.qty += qty;
-                        existingItem.issuedQty = (existingItem.issuedQty ?? existingItem.qty - qty) + qty;
-                        existingItem.issuedValue = (existingItem.issuedValue ?? (existingItem.qty - qty) * existingItem.unitPrice) + qty * unitPrice;
+                        existingItem.qty += item.qty;
+                        existingItem.issuedQty = (existingItem.issuedQty ?? existingItem.qty - item.qty) + item.qty;
+                        existingItem.issuedValue = (existingItem.issuedValue ?? (existingItem.qty - item.qty) * existingItem.unitPrice) + item.qty * item.unitPrice;
                         existingItem.returnedQty = existingItem.returnedQty ?? 0;
                         existingItem.unitPrice = existingItem.issuedValue / existingItem.issuedQty;
                     } else {
                         targetItems.push({
-                            productId: prod.id,
-                            sku: prod.sku,
-                            name: prod.name,
-                            qty,
-                            issuedQty: qty,
+                            productId: product.id,
+                            sku: product.sku,
+                            name: product.name,
+                            qty: item.qty,
+                            issuedQty: item.qty,
                             returnedQty: 0,
-                            issuedValue: qty * unitPrice,
-                            unit: prod.unit,
-                            unitPrice
+                            issuedValue: item.qty * item.unitPrice,
+                            unit: product.unit,
+                            unitPrice: item.unitPrice
                         });
                     }
-                    auditLogs.push({
-                        id: 'l' + Date.now(),
-                        date,
-                        type: 'ISSUE_TECH',
-                        productId: prod.id,
-                        productName: prod.name,
-                        qty,
-                        unit: prod.unit,
-                        unitPrice,
-                        totalValue: qty * unitPrice,
-                        target: targetName,
-                        byUser: currentUser.fullName
-                    });
-                    showToast(`${targetName}ga ${qty} ${prod.unit} berildi.`, "info");
-                } else if (mode === 'RETURN_TECH') {
-                    if (targetType === 'TECH' && !techStock) {
-                        showToast("Bu ustada qaytariladigan material yo'q!", "error");
-                        return;
-                    }
-                    const targetItems = targetType === 'OBJECT' ? obj.items : techStock.items;
-                    const existingItem = targetItems.find(i => i.productId === prod.id);
-                    if (!existingItem || existingItem.qty < qty) {
-                        showToast("Tanlangan ob'ekt yoki usta hisobida buncha qaytariladigan tovar yo'q!", "error");
-                        return;
-                    }
-                    existingItem.qty -= qty;
-                    existingItem.returnedQty = (existingItem.returnedQty ?? 0) + qty;
-                    prod.qty += qty;
-                    auditLogs.push({
-                        id: 'l' + Date.now(),
-                        date,
-                        type: 'RETURN_TECH',
-                        productId: prod.id,
-                        productName: prod.name,
-                        qty,
-                        unit: prod.unit,
-                        unitPrice,
-                        totalValue: qty * unitPrice,
-                        target: targetName,
-                        byUser: currentUser.fullName
-                    });
-                    showToast(`Vozvrat qabul qilindi: +${qty} ${prod.unit} omborga qaytdi.`, "success");
+                } else {
+                    const existingItem = targetItems.find(entry => String(entry.productId) === String(product.id));
+                    existingItem.qty -= item.qty;
+                    existingItem.returnedQty = (existingItem.returnedQty ?? 0) + item.qty;
+                    product.qty += item.qty;
+                    type = 'RETURN_TECH';
                 }
-            }
+
+                auditLogs.push({
+                    id: `l${timestamp}-${index + 1}`,
+                    batchId,
+                    date,
+                    type,
+                    productId: product.id,
+                    productName: product.name,
+                    qty: item.qty,
+                    unit: product.unit,
+                    unitPrice: item.unitPrice,
+                    totalValue: item.qty * item.unitPrice,
+                    target: targetName,
+                    byUser: currentUser.fullName
+                });
+            });
 
             saveAllData();
-            document.getElementById('op-out-qty').value = '';
-            document.getElementById('op-out-unit-price').value = '';
-            updateOperationTotal('op-out');
+            e.target.reset();
+            resetOperationItemRows('op-out');
+            setTodayDates();
+            toggleOutTargetField();
             refreshUI();
+            showToast(`${items.length} turdagi tovar bo‘yicha operatsiya rasmiylashtirildi.`, "success");
         }
 
         function getOpBadge(type) {
@@ -14079,8 +14173,12 @@
 
         function jumpToInbound(prodId) {
             switchTab('inbound');
-            document.getElementById('op-in-product').value = prodId;
-            document.getElementById('op-in-qty').focus();
+            const row = document.querySelector('#op-in-items .op-item-row');
+            const productSelect = row?.querySelector('.op-item-product');
+            if (!productSelect) return;
+            productSelect.value = prodId;
+            setOperationItemDefaultPrice(productSelect);
+            row.querySelector('.op-item-qty').focus();
         }
 
         // --- 9. SERVICE OBJECTS & TECHNICIANS ---
