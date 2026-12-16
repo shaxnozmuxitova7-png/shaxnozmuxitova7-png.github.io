@@ -15,6 +15,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- JsBarcode -->
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <!-- Supabase Auth client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         body {
@@ -221,9 +223,20 @@
                         <p class="text-sm text-slate-400 mt-1">Haqiqiy akkauntlar uchun xavfsiz kirish</p>
                     </div>
 
-                    <div class="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm leading-relaxed text-amber-100" role="status">
-                        Xavfsiz login hozircha o'chirilgan. Supabase loyihasi ulanib, haqiqiy akkaunt sozlangandan keyin kirish ochiladi.
-                    </div>
+                    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                        <div>
+                            <label for="login-username" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Login</label>
+                            <input type="text" id="login-username" required autocomplete="username" placeholder="Loginni kiriting" class="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        </div>
+                        <div>
+                            <label for="login-password" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Parol</label>
+                            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Parolni kiriting" class="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        </div>
+                        <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs" role="alert"></div>
+                        <button id="login-submit" type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-blue-600/25 transition">
+                            Tizimga kirish
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -1114,6 +1127,15 @@
     <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
     <!-- ===================================================================== -->
     <script>
+        const SUPABASE_URL = 'https://jfbshbycaoxpdxhskhqd.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_yQalzC11-iuCSs884OMVXg_QuNcZuOs';
+        const AUTH_EMAIL_DOMAIN = 'exclusive-house-servic.invalid';
+        const SUPABASE_ADMIN_EMAIL = `shaxnoz1986@${AUTH_EMAIL_DOMAIN}`;
+        const supabaseClient = window.supabase?.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY
+        ) || null;
+
         // --- 1. INITIAL ENTERPRISE SEED DATA ---
         const SEED_PRODUCTS = [];
         const SEED_PRODUCTS_2026 = [
@@ -12871,6 +12893,7 @@
             users = [];
             localStorage.removeItem('santech_erp_v2_users');
             localStorage.removeItem('santech_erp_v2_session');
+            currentUser = null;
             if (localStorage.getItem(OPERATIONAL_RESET_KEY) !== 'done') {
                 localStorage.removeItem('santech_erp_v2_products');
                 localStorage.removeItem('santech_erp_v2_orders');
@@ -12938,11 +12961,84 @@
         }
 
         // --- 3. AUTHENTICATION LOGIC ---
-        function logoutUser() {
+        function setAuthenticatedUser(authUser) {
+            const username = authUser.email.split('@')[0];
+            const isAdmin = authUser.email.toLowerCase() === SUPABASE_ADMIN_EMAIL;
+            currentUser = {
+                id: authUser.id,
+                username,
+                fullName: isAdmin ? 'MUXITOVA SHAXNOZA' : (authUser.user_metadata?.full_name || username),
+                role: isAdmin ? 'Direktor' : 'Servis Ustasi',
+                phone: authUser.user_metadata?.phone || ''
+            };
+            users = [currentUser];
+        }
+
+        function showLoginError(message) {
+            const errorBox = document.getElementById('login-error-box');
+            errorBox.textContent = message;
+            errorBox.classList.remove('hidden');
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            const submitButton = document.getElementById('login-submit');
+            const errorBox = document.getElementById('login-error-box');
+
+            errorBox.classList.add('hidden');
+            if (!supabaseClient) {
+                showLoginError("Kirish xizmati yuklanmadi. Sahifani yangilab qayta urinib ko'ring.");
+                return;
+            }
+            if (!/^[a-z0-9._-]+$/.test(username)) {
+                showLoginError("Login faqat lotin harflari, raqam, nuqta, chiziqcha yoki pastki chiziqdan iborat bo'lishi kerak.");
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Tekshirilmoqda...';
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({
+                    email: `${username}@${AUTH_EMAIL_DOMAIN}`,
+                    password
+                });
+                if (error) {
+                    console.error('Supabase sign-in failed:', error.message);
+                    showLoginError(
+                        error.message === 'Invalid login credentials'
+                            ? "Login yoki parol noto'g'ri."
+                            : "Kirish amalga oshmadi. Supabase akkaunti sozlanganini tekshiring."
+                    );
+                    return;
+                }
+
+                setAuthenticatedUser(data.user);
+                enterApp();
+                showToast(`Xush kelibsiz, ${currentUser.fullName}!`, 'success');
+            } catch (error) {
+                console.error('Supabase sign-in request failed:', error);
+                showLoginError("Supabase xizmatiga ulanib bo'lmadi. Internet aloqasini tekshirib qayta urinib ko'ring.");
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Tizimga kirish';
+            }
+        }
+
+        async function logoutUser() {
+            const { error } = await supabaseClient.auth.signOut();
+            if (error) {
+                console.error('Supabase sign-out failed:', error.message);
+                showToast("Tizimdan chiqishda xatolik yuz berdi.", "error");
+                return;
+            }
             currentUser = null;
+            users = [];
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('flex');
             document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
             showToast("Tizimdan xavfsiz chiqdingiz.", "info");
         }
 
@@ -14264,8 +14360,17 @@
         window.addEventListener('DOMContentLoaded', async () => {
             initStorage();
             hydrateCloudInputAndBadge();
-            if (currentUser) {
-                enterApp();
+            if (!supabaseClient) {
+                showLoginError("Kirish xizmati yuklanmadi. Sahifani yangilab qayta urinib ko'ring.");
+            } else {
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error) {
+                    console.error('Supabase session restore failed:', error.message);
+                    showLoginError("Kirish holatini tekshirib bo'lmadi. Qayta urinib ko'ring.");
+                } else if (data.session?.user) {
+                    setAuthenticatedUser(data.session.user);
+                    enterApp();
+                }
             }
             if (getCloudUrl()) {
                 if (operationalDataClearedOnThisLoad) {
