@@ -869,11 +869,18 @@
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="openCashForm('IN')" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl">+ Kassa kirimi</button>
                         <button type="button" onclick="openCashForm('OUT')" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-xl">+ Kassa chiqimi</button>
+                        <button type="button" onclick="openCashForm('OUT', 'OBJECT_GIVEN')" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold rounded-xl">+ Obyektga pul berish</button>
+                        <button type="button" onclick="openCashForm('OUT', 'OBJECT_EXPENSE')" class="px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold rounded-xl">+ Obyekt ishi uchun xarajat</button>
                     </div>
                     <div id="cash-form-card" class="hidden max-w-3xl bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
                         <h3 id="cash-form-title" class="text-base font-bold text-slate-900 mb-4"></h3>
                         <form onsubmit="submitCashOperation(event)" class="space-y-4">
                             <input type="hidden" id="cash-type">
+                            <input type="hidden" id="cash-category">
+                            <div id="cash-object-wrapper" class="hidden">
+                                <label for="cash-object" class="block text-xs font-semibold text-slate-700 mb-1">Obyekt *</label>
+                                <select id="cash-object" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></select>
+                            </div>
                             <div>
                                 <label for="cash-date" class="block text-xs font-semibold text-slate-700 mb-1">Sana *</label>
                                 <input type="date" id="cash-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
@@ -883,7 +890,7 @@
                                 <input type="number" id="cash-amount" min="0.01" step="0.01" required placeholder="Summani kiriting" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                             </div>
                             <div>
-                                <label for="cash-description" class="block text-xs font-semibold text-slate-700 mb-1">Izoh / kimdan yoki kimga *</label>
+                                <label id="cash-description-label" for="cash-description" class="block text-xs font-semibold text-slate-700 mb-1">Izoh / kimdan yoki kimga *</label>
                                 <input type="text" id="cash-description" required maxlength="250" placeholder="Masalan: xo'jalik xarajati" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                             </div>
                             <div class="flex gap-2">
@@ -900,12 +907,16 @@
                                 <p class="text-xs text-amber-700 mt-1">Ma'lumotlar shu brauzerda saqlanadi; boshqa qurilmalarga avtomatik o'tishi kafolatlanmagan. JSON zaxira nusxasini yarating.</p>
                             </div>
                             <input id="cash-search" type="search" oninput="renderCashOperations()" placeholder="Izoh bo'yicha qidirish..." class="w-full sm:w-64 px-3 py-2 border border-slate-200 rounded-lg text-xs">
+                            <select id="cash-object-filter" onchange="renderCashOperations()" class="w-full sm:w-56 px-3 py-2 border border-slate-200 rounded-lg text-xs">
+                                <option value="">Barcha obyektlar</option>
+                            </select>
                             <button type="button" onclick="exportCashCSV()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">CSV yuklash</button>
                         </div>
+                        <div id="cash-object-summary" class="hidden px-4 sm:px-5 py-3 bg-amber-50 border-b border-amber-100 text-sm text-amber-900"></div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
-                                    <th class="py-3 px-4">Sana</th><th class="py-3 px-4">Tur</th><th class="py-3 px-4">Izoh</th><th class="py-3 px-4 text-right">Summa</th><th class="py-3 px-4">Mas'ul</th><th class="py-3 px-4 text-right">Amal</th>
+                                    <th class="py-3 px-4">Sana</th><th class="py-3 px-4">Tur</th><th class="py-3 px-4">Obyekt</th><th class="py-3 px-4">Izoh / ish</th><th class="py-3 px-4 text-right">Summa</th><th class="py-3 px-4">Mas'ul</th><th class="py-3 px-4 text-right">Amal</th>
                                 </tr></thead>
                                 <tbody id="cash-log-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                             </table>
@@ -13261,6 +13272,7 @@
                 localStorage.removeItem('santech_erp_v2_orders');
                 localStorage.removeItem('santech_erp_v2_objects');
                 localStorage.removeItem('santech_erp_v2_logs');
+                localStorage.removeItem('santech_erp_v2_cash_operations');
                 localStorage.setItem(OPERATIONAL_RESET_KEY, 'done');
                 operationalDataClearedOnThisLoad = true;
             }
@@ -14399,6 +14411,10 @@
                 if (!operation || typeof operation.id !== 'string' || !operation.id || ids.has(operation.id) ||
                     !['IN', 'OUT'].includes(operation.type) || !Number.isSafeInteger(operation.amountMinor) || operation.amountMinor <= 0 ||
                     typeof operation.date !== 'string' || typeof operation.description !== 'string' || typeof operation.byUser !== 'string') return false;
+                const category = operation.category || 'GENERAL';
+                if (!['GENERAL', 'OBJECT_GIVEN', 'OBJECT_EXPENSE'].includes(category)) return false;
+                if (category !== 'GENERAL' && (operation.type !== 'OUT' || typeof operation.objectId !== 'string' ||
+                    !operation.objectId || typeof operation.objectName !== 'string' || !operation.objectName)) return false;
                 ids.add(operation.id);
                 if (operation.type === 'IN') income += operation.amountMinor;
                 else expense += operation.amountMinor;
@@ -14419,12 +14435,36 @@
             return new Intl.NumberFormat('uz-UZ', { maximumFractionDigits: 2 }).format(amountMinor / 100) + " so'm";
         }
 
-        function openCashForm(type) {
+        function openCashForm(type, category = 'GENERAL') {
             const form = document.querySelector('#cash-form-card form');
             form.reset();
             document.getElementById('cash-type').value = type;
+            document.getElementById('cash-category').value = category;
             document.getElementById('cash-date').value = new Date().toISOString().split('T')[0];
-            document.getElementById('cash-form-title').textContent = type === 'IN' ? 'Kassaga naqd pul kirimi' : 'Kassadan naqd pul chiqimi';
+            const titles = {
+                IN: 'Kassaga naqd pul kirimi',
+                OUT: 'Kassadan naqd pul chiqimi',
+                OBJECT_GIVEN: 'Obyektga naqd pul berish',
+                OBJECT_EXPENSE: 'Obyekt ishi uchun naqd xarajat'
+            };
+            const isObjectOperation = category === 'OBJECT_GIVEN' || category === 'OBJECT_EXPENSE';
+            document.getElementById('cash-form-title').textContent = titles[category] || titles[type];
+            document.getElementById('cash-description-label').textContent =
+                category === 'OBJECT_GIVEN' ? 'Pul nima uchun / kimga berildi? *' :
+                    category === 'OBJECT_EXPENSE' ? 'Bajarilgan ish yoki xarajat sababi *' :
+                        'Izoh / kimdan yoki kimga *';
+            document.getElementById('cash-description').placeholder =
+                category === 'OBJECT_GIVEN' ? 'Masalan: ishchilarga material uchun berildi' :
+                    category === 'OBJECT_EXPENSE' ? 'Masalan: 2-xonadonda quvur ta’mirlandi' :
+                        "Masalan: xo'jalik xarajati";
+            document.getElementById('cash-object-wrapper').classList.toggle('hidden', !isObjectOperation);
+            document.getElementById('cash-object').required = isObjectOperation;
+            const objectOptions = serviceObjects.map(object =>
+                `<option value="${escapeHtml(object.id)}">${escapeHtml(object.title)}</option>`
+            );
+            document.getElementById('cash-object').innerHTML = objectOptions.length
+                ? `<option value="">Obyektni tanlang</option>${objectOptions.join('')}`
+                : '<option value="">Obyekt mavjud emas</option>';
             const card = document.getElementById('cash-form-card');
             card.classList.remove('hidden');
             card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -14434,11 +14474,24 @@
             event.preventDefault();
             const type = document.getElementById('cash-type').value;
             const date = document.getElementById('cash-date').value;
+            const category = document.getElementById('cash-category').value || 'GENERAL';
             const amountText = document.getElementById('cash-amount').value;
             const description = document.getElementById('cash-description').value.trim();
             if (!['IN', 'OUT'].includes(type) || !date || !description || !/^\d+(\.\d{1,2})?$/.test(amountText)) {
                 showToast("Sana, summa va izohni to'g'ri kiriting.", "error");
                 return;
+            }
+            let objectId = '';
+            let objectName = '';
+            if (category === 'OBJECT_GIVEN' || category === 'OBJECT_EXPENSE') {
+                objectId = document.getElementById('cash-object').value;
+                const object = serviceObjects.find(item => String(item.id) === String(objectId));
+                if (type !== 'OUT' || !object) {
+                    showToast("Iltimos, obyektni tanlang.", "error");
+                    return;
+                }
+                objectId = String(object.id);
+                objectName = object.title;
             }
             const [whole, fraction = ''] = amountText.split('.');
             const amountMinor = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
@@ -14454,7 +14507,10 @@
             }
             let id = String(Date.now());
             while (cashOperations.some(operation => operation.id === id)) id += '0';
-            cashOperations.push({ id, type, date, amountMinor, description, byUser: currentUser.fullName });
+            cashOperations.push({
+                id, type, category, date, amountMinor, description, byUser: currentUser.fullName,
+                ...(objectId ? { objectId, objectName } : {})
+            });
             saveAllData();
             event.target.reset();
             document.getElementById('cash-form-card').classList.add('hidden');
@@ -14468,20 +14524,54 @@
             document.getElementById('cash-in-total').textContent = formatCash(totals.income);
             document.getElementById('cash-out-total').textContent = formatCash(totals.expense);
             const search = document.getElementById('cash-search').value.trim().toLowerCase();
+            const objectFilter = document.getElementById('cash-object-filter').value;
+            const objectNames = new Map(serviceObjects.map(object => [String(object.id), object.title]));
+            cashOperations.forEach(operation => {
+                if (operation.objectId && !objectNames.has(String(operation.objectId))) {
+                    objectNames.set(String(operation.objectId), operation.objectName || 'O‘chirilgan obyekt');
+                }
+            });
+            const filter = document.getElementById('cash-object-filter');
+            const oldFilter = objectFilter;
+            filter.innerHTML = '<option value="">Barcha obyektlar</option>' +
+                [...objectNames].map(([id, name]) =>
+                    `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`
+                ).join('');
+            if (objectNames.has(oldFilter)) filter.value = oldFilter;
+            const filteredObject = filter.value;
             const rows = cashOperations.filter(operation =>
-                !search || [operation.description, operation.byUser].join(' ').toLowerCase().includes(search)
+                (!search || [operation.description, operation.byUser, operation.objectName || ''].join(' ').toLowerCase().includes(search)) &&
+                (!filteredObject || String(operation.objectId || '') === filteredObject)
             );
+            const objectSummary = document.getElementById('cash-object-summary');
+            if (filteredObject) {
+                const objectOperations = cashOperations.filter(operation => String(operation.objectId || '') === filteredObject);
+                const given = objectOperations.filter(operation => operation.category === 'OBJECT_GIVEN')
+                    .reduce((sum, operation) => sum + operation.amountMinor, 0);
+                const expenses = objectOperations.filter(operation => operation.category === 'OBJECT_EXPENSE')
+                    .reduce((sum, operation) => sum + operation.amountMinor, 0);
+                objectSummary.textContent =
+                    `${objectNames.get(filteredObject)} — obyektga berildi: ${formatCash(given)}; ish-xarajatlari: ${formatCash(expenses)}. Kassa chiqimi jami: ${formatCash(given + expenses)}.`;
+                objectSummary.classList.remove('hidden');
+            } else {
+                objectSummary.classList.add('hidden');
+            }
+            const operationLabels = {
+                OBJECT_GIVEN: 'Obyektga pul berildi',
+                OBJECT_EXPENSE: 'Obyekt ishi uchun xarajat'
+            };
             document.getElementById('cash-log-tbody').innerHTML = rows.length
                 ? [...rows].reverse().map(operation => `
                     <tr class="hover:bg-slate-50">
                         <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(operation.date)}</td>
-                        <td class="py-3 px-4 font-semibold ${operation.type === 'IN' ? 'text-emerald-700' : 'text-rose-700'}">${operation.type === 'IN' ? 'Kirim' : 'Chiqim'}</td>
+                        <td class="py-3 px-4 font-semibold ${operation.type === 'IN' ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(operationLabels[operation.category] || (operation.type === 'IN' ? 'Kirim' : 'Chiqim'))}</td>
+                        <td class="py-3 px-4">${escapeHtml(operation.objectName || '—')}</td>
                         <td class="py-3 px-4">${escapeHtml(operation.description)}</td>
                         <td class="py-3 px-4 text-right font-semibold whitespace-nowrap">${formatCash(operation.amountMinor)}</td>
                         <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(operation.byUser)}</td>
                         <td class="py-3 px-4 text-right"><button type="button" data-id="${escapeHtml(operation.id)}" onclick="deleteCashOperation(this.dataset.id)" class="px-2 py-1.5 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg" title="Operatsiyani o'chirish"><i class="fa-solid fa-trash text-xs"></i></button></td>
                     </tr>`).join('')
-                : `<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400">${search ? 'Qidiruv bo‘yicha operatsiya topilmadi.' : 'Hozircha kassa operatsiyalari yo‘q.'}</td></tr>`;
+                : `<tr><td colspan="7" class="py-6 px-4 text-center text-slate-400">${search || filteredObject ? 'Tanlangan qidiruv bo‘yicha operatsiya topilmadi.' : 'Hozircha kassa operatsiyalari yo‘q.'}</td></tr>`;
         }
 
         function deleteCashOperation(id) {
@@ -14504,12 +14594,18 @@
 
         function exportCashCSV() {
             const safeCell = value => /^[\s]*[=+\-@]/.test(String(value)) ? `'${value}` : value;
+            const operationLabels = {
+                OBJECT_GIVEN: 'Obyektga pul berildi',
+                OBJECT_EXPENSE: 'Obyekt ishi uchun xarajat'
+            };
             const rows = cashOperations.map(operation => [
-                operation.date, operation.type === 'IN' ? 'Kirim' : 'Chiqim',
-                safeCell(operation.description), (operation.amountMinor / 100).toFixed(2), safeCell(operation.byUser)
+                operation.date,
+                operationLabels[operation.category] || (operation.type === 'IN' ? 'Kirim' : 'Chiqim'),
+                safeCell(operation.objectName || ''), safeCell(operation.description),
+                (operation.amountMinor / 100).toFixed(2), safeCell(operation.byUser)
             ]);
             exportCSV(`Exclusive_House_Kassa_${new Date().toISOString().slice(0, 10)}.csv`,
-                [['Sana', 'Tur', 'Izoh', 'Summa (so\'m)', 'Mas\'ul'], ...rows]);
+                [['Sana', 'Tur', 'Obyekt', 'Izoh / ish', 'Summa (so\'m)', 'Mas\'ul'], ...rows]);
             showToast("Kassa tarixi yuklandi!", "success");
         }
 
