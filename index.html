@@ -12903,7 +12903,7 @@
             })[char]);
         }
 
-        function openActDocument({ title, actNumber, date, address, requestText, intro, inspection, finding, work, materialRows, totalValue, conclusion, signatures }) {
+        function openActDocument({ title, date, address, requestText, intro, inspection, finding, work, materialRows, totalValue, conclusion, signatures }) {
             const printWindow = window.open('', '_blank', 'width=900,height=700');
             if (!printWindow) {
                 showToast("Dalolatnomani ochish uchun brauzerda qalqib chiquvchi oynalarga ruxsat bering.", "error");
@@ -12915,7 +12915,7 @@
                 <head>
                     <meta charset="utf-8">
                     <meta name="viewport" content="width=device-width, initial-scale=1">
-                    <title>${escapeHtml(title)} — ${escapeHtml(actNumber)}</title>
+                    <title>${escapeHtml(title)}</title>
                     <style>
                         * { box-sizing: border-box; }
                         body { margin: 0; padding: 18mm; color: #111; font: 12pt "Times New Roman", serif; line-height: 1.35; }
@@ -12927,6 +12927,7 @@
                         .date { text-align: center; margin: 8px 0 18px; }
                         .address { margin: 14px 0; }
                         .center { text-align: center; font-weight: bold; margin: 14px 0 8px; }
+                        .finding-area { min-height: 65mm; margin: 10px 0 14px; }
                         .material-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 10pt; }
                         .material-table th, .material-table td { border: 1px solid #333; padding: 5px 6px; }
                         .material-table th { text-align: center; }
@@ -12951,11 +12952,11 @@
                         <div class="center">MUROJAAT MAZMUNI:</div>
                         <p>${requestText}</p>
                         <p>Murojaatchining F.I.Sh.: ________________________________________________</p>
-                        <h1 class="center">DALOLATNOMA №${escapeHtml(actNumber)}</h1>
+                        <h1 class="center">DALOLATNOMA</h1>
                         <p>${intro}</p>
                         <h2>1. O‘RGANISH NATIJALARI</h2>
                         <p>${inspection}</p>
-                        <p>Aniqlangan holat: ${finding ? escapeHtml(finding) : '___________________________________________________________'}</p>
+                        <div class="finding-area"><strong>Aniqlangan holat:</strong>${finding ? `<p>${escapeHtml(finding)}</p>` : ''}</div>
                         <p>${work}</p>
                         <h2>SARFLANGAN XOMASHYO VA MATERIALLAR</h2>
                         <p>Ta’mirlash ishlarini amalga oshirish uchun quyidagi xomashyo va materiallardan foydalanildi:</p>
@@ -13013,7 +13014,6 @@
                 RETURN_TECH: 'omborga qaytarildi',
                 DIRECT_SALE: 'mijozga sotildi'
             };
-            const actNumber = String(log.id).replace(/[^a-zA-Z0-9-]/g, '');
             const unitPrice = Number(log.unitPrice) || 0;
             const totalValue = Number(log.totalValue) || Number(log.qty) * unitPrice;
             const isInbound = log.type === 'IN';
@@ -13021,7 +13021,6 @@
             const operationDescription = `${escapeHtml(log.productName)} mahsuloti ${escapeHtml(log.qty)} ${escapeHtml(log.unit)} miqdorda ${escapeHtml(operationLabels[log.type] || 'operatsiya qilindi')}.`;
             openActDocument({
                 title: isInbound ? 'Kirim bo‘yicha dalolatnoma' : 'Chiqim bo‘yicha dalolatnoma',
-                actNumber,
                 date: actDateParts(log.date),
                 address,
                 requestText: '________________________________________________________________________',
@@ -13044,7 +13043,6 @@
                 showToast("Dalolatnoma uchun ob'ekt topilmadi.", "error");
                 return;
             }
-            const actNumber = String(obj.id).replace(/[^a-zA-Z0-9-]/g, '');
             const rows = obj.items.length
                 ? obj.items.map((item, index) => actMaterialRow(
                     index + 1,
@@ -13059,7 +13057,6 @@
             const address = `<p>Manzil: ${escapeHtml(obj.title)} MFY</p><p>______-sonli ko‘p kvartirali uy, ______-yo‘lak, ______-xonadon</p>`;
             openActDocument({
                 title: 'Ob’ekt bo‘yicha dalolatnoma',
-                actNumber,
                 date: actDateParts(obj.createdAt),
                 address,
                 requestText: '________________________________________________________________________',
