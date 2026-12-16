@@ -295,6 +295,10 @@
                     <i class="fa-solid fa-arrow-up-from-bracket w-5 text-center"></i>
                     <span>Chiqim</span>
                 </button>
+                <button onclick="switchTab('returns')" id="nav-returns" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-rotate-left w-5 text-center"></i>
+                    <span>Vozvrat</span>
+                </button>
 
                 <p class="px-3 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Servis</p>
                 <button onclick="switchTab('objects')" id="nav-objects" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
@@ -619,7 +623,7 @@
 
                 <!-- ==================== TAB 3: INBOUND STOCK ==================== -->
                 <section id="tab-inbound" class="tab-view hidden space-y-6">
-                    <div class="max-w-3xl bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+                    <div id="inbound-form-card" class="max-w-3xl bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs hidden">
                             <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
                                 <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
                                     <i class="fa-solid fa-truck-loading text-lg"></i>
@@ -631,12 +635,7 @@
                             </div>
 
                             <form onsubmit="submitInboundOp(event)" class="space-y-4">
-                                <div class="flex items-center justify-between gap-2">
-                                    <label class="block text-xs font-semibold text-slate-700">Mahsulotlar *</label>
-                                    <button type="button" onclick="addOperationItemRow('op-in')" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-lg">
-                                        <i class="fa-solid fa-plus mr-1"></i> Yana tovar
-                                    </button>
-                                </div>
+                                <label class="block text-xs font-semibold text-slate-700">Mahsulotlar *</label>
                                 <div id="op-in-items" class="space-y-3"></div>
                                 <p class="text-xs text-slate-500">Jami summa: <strong id="op-in-total" class="text-slate-800">0 so'm</strong></p>
                                 <div>
@@ -659,6 +658,9 @@
                                 <p class="text-xs text-slate-500">Yetkazib beruvchilardan omborga qabul qilingan mahsulotlar</p>
                             </div>
                             <input id="inbound-history-search" type="search" oninput="renderOperationsLog()" placeholder="Mahsulot bo‘yicha qidirish..." class="w-full sm:w-64 px-3 py-2 border border-slate-200 rounded-lg text-xs">
+                            <button type="button" onclick="toggleOperationForm('inbound')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 self-start">
+                                <i class="fa-solid fa-plus"></i> Kirim yaratish
+                            </button>
                             <button onclick="exportTransactionsCSV('inbound')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-2 self-start">
                                 <i class="fa-solid fa-download"></i> Kirimlarni yuklash (CSV)
                             </button>
@@ -689,26 +691,27 @@
 
                 <!-- ==================== TAB 4: OUTBOUND STOCK ==================== -->
                 <section id="tab-outbound" class="tab-view hidden space-y-6">
-                    <div class="max-w-3xl bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+                    <div id="outbound-form-slot" class="hidden">
+                    <div id="outbound-form-card" class="max-w-3xl bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
                             <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
                                 <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
                                     <i class="fa-solid fa-dolly text-lg"></i>
                                 </div>
                                 <div>
-                                    <h3 class="text-base font-bold text-slate-900">Chiqim / Ustaga Berish / Vozvrat</h3>
-                                    <p class="text-xs text-slate-500">Ob'ektga material ajratish yoki ortganini qaytarib olish</p>
+                                    <h3 id="outbound-form-title" class="text-base font-bold text-slate-900">Chiqim / Ustaga Berish</h3>
+                                    <p class="text-xs text-slate-500">Ob'ektga yoki ustaga mahsulot berish va sotuv</p>
                                 </div>
                             </div>
 
                             <form onsubmit="submitOutboundOp(event)" class="space-y-4">
-                                <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl">
+                                <div id="outbound-mode-picker" class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
                                     <label class="cursor-pointer">
                                         <input type="radio" name="op-out-mode" value="ISSUE_TECH" checked onchange="toggleOutTargetField()" class="peer sr-only">
                                         <div class="text-center py-2 text-xs font-bold rounded-lg text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white transition">
                                             Ustaga berish
                                         </div>
                                     </label>
-                                    <label class="cursor-pointer">
+                                    <label class="return-mode-option hidden cursor-pointer">
                                         <input type="radio" name="op-out-mode" value="RETURN_TECH" onchange="toggleOutTargetField()" class="peer sr-only">
                                         <div class="text-center py-2 text-xs font-bold rounded-lg text-slate-600 peer-checked:bg-amber-500 peer-checked:text-white transition">
                                             Vozvrat (Qaytarish)
@@ -752,12 +755,7 @@
                                     <input type="text" id="op-out-client" placeholder="Masalan: Mijoz Alisher (+998 90 123-45-67)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 </div>
 
-                                <div class="flex items-center justify-between gap-2">
-                                    <label class="block text-xs font-semibold text-slate-700">Mahsulotlar *</label>
-                                    <button type="button" onclick="addOperationItemRow('op-out')" class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold rounded-lg">
-                                        <i class="fa-solid fa-plus mr-1"></i> Yana tovar
-                                    </button>
-                                </div>
+                                <label class="block text-xs font-semibold text-slate-700">Mahsulotlar *</label>
                                 <div id="op-out-items" class="space-y-3"></div>
                                 <p class="text-xs text-slate-500">Jami summa: <strong id="op-out-total" class="text-slate-800">0 so'm</strong></p>
                                 <div>
@@ -770,13 +768,17 @@
                                 </button>
                             </form>
                     </div>
+                    </div>
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                         <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                                 <h3 class="text-base font-bold text-slate-900">Chiqimlar tarixi</h3>
-                                <p class="text-xs text-slate-500">Ustaga berish, sotuv va qaytarishlar</p>
+                                <p class="text-xs text-slate-500">Ustaga berish va sotuv operatsiyalari</p>
                             </div>
                             <input id="outbound-history-search" type="search" oninput="renderOperationsLog()" placeholder="Mahsulot bo‘yicha qidirish..." class="w-full sm:w-64 px-3 py-2 border border-slate-200 rounded-lg text-xs">
+                            <button type="button" onclick="toggleOperationForm('outbound')" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 self-start">
+                                <i class="fa-solid fa-plus"></i> Chiqim yaratish
+                            </button>
                             <button onclick="exportTransactionsCSV('outbound')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-2 self-start">
                                 <i class="fa-solid fa-download"></i> Chiqimlarni yuklash (CSV)
                             </button>
@@ -800,6 +802,46 @@
                                     </tr>
                                 </thead>
                                 <tbody id="outbound-log-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="tab-returns" class="tab-view hidden space-y-6">
+                    <div id="return-form-slot" class="hidden"></div>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Vozvratlar tarixi</h3>
+                                <p class="text-xs text-slate-500">Ob'ekt yoki ustadan omborga qaytarilgan mahsulotlar</p>
+                            </div>
+                            <input id="return-history-search" type="search" oninput="renderOperationsLog()" placeholder="Mahsulot bo‘yicha qidirish..." class="w-full sm:w-64 px-3 py-2 border border-slate-200 rounded-lg text-xs">
+                            <button type="button" onclick="toggleOperationForm('returns')" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl flex items-center gap-2 self-start">
+                                <i class="fa-solid fa-plus"></i> Vozvrat yaratish
+                            </button>
+                            <button onclick="exportTransactionsCSV('returns')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-2 self-start">
+                                <i class="fa-solid fa-download"></i> Vozvratlarni yuklash (CSV)
+                            </button>
+                            <button onclick="clearTransactionHistory('returns')" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl flex items-center gap-2 self-start">
+                                <i class="fa-solid fa-trash"></i> Vozvrat tarixini tozalash
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                                        <th class="py-3 px-4">Sana</th>
+                                        <th class="py-3 px-4">Operatsiya</th>
+                                        <th class="py-3 px-4">Mahsulot</th>
+                                        <th class="py-3 px-4">Miqdor</th>
+                                        <th class="py-3 px-4 text-right">Bir dona narxi</th>
+                                        <th class="py-3 px-4 text-right">Jami summa</th>
+                                        <th class="py-3 px-4">Ob'ekt / Manba</th>
+                                        <th class="py-3 px-4">Tasdiqlagan Hodim</th>
+                                        <th class="py-3 px-4 text-right">Amal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="return-log-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
@@ -13367,6 +13409,7 @@
 
         // --- 5. NAVIGATION ---
         function switchTab(tab) {
+            hideOperationForms();
             document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
             document.getElementById(`tab-${tab}`).classList.remove('hidden');
 
@@ -13385,7 +13428,8 @@
                 dashboard: ['Boshqaruv Paneli', 'Ombor qoldiqlari va servis brigadalari ko\'rsatkichlari'],
                 inventory: ['Santexnika Ombori', 'Quvur, fiting, smesitel va isitish jihozlari katalogi'],
                 inbound: ['Omborga Kirim', 'Yetkazib beruvchidan omborga mahsulot qabul qilish va kirimlar tarixi'],
-                outbound: ['Ombordan Chiqim', 'Ustaga mahsulot berish, sotuv va qaytarishlarni rasmiylashtirish'],
+                outbound: ['Ombordan Chiqim', 'Ustaga mahsulot berish va sotuv operatsiyalari'],
+                returns: ['Vozvrat', 'Ob\'ekt yoki ustadan omborga qaytgan mahsulotlar'],
                 objects: ['Servis Ustalari va Ob\'ektlar', 'Ob\'ektlar kesimida sarflangan materiallar nazorati'],
                 labels: ['Shtrix-kod va Etiketka', 'Stellaj va qutilar uchun printer etiketkalarini chop etish'],
                 users: ['Hodimlar va Login-Parollar', 'Tizimga kirish ruxsatlari va foydalanuvchilar boshqaruvi']
@@ -13402,6 +13446,39 @@
             }
 
             refreshUI();
+        }
+
+        function hideOperationForms() {
+            document.getElementById('inbound-form-card').classList.add('hidden');
+            document.getElementById('outbound-form-slot').classList.add('hidden');
+            document.getElementById('return-form-slot').classList.add('hidden');
+        }
+
+        function toggleOperationForm(kind) {
+            if (kind === 'inbound') {
+                const form = document.getElementById('inbound-form-card');
+                form.classList.toggle('hidden');
+                if (!form.classList.contains('hidden')) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
+
+            const formCard = document.getElementById('outbound-form-card');
+            const targetSlotId = kind === 'returns' ? 'return-form-slot' : 'outbound-form-slot';
+            const targetSlot = document.getElementById(targetSlotId);
+            const wasOpenHere = formCard.parentElement === targetSlot && !targetSlot.classList.contains('hidden');
+            hideOperationForms();
+            if (wasOpenHere) return;
+
+            targetSlot.appendChild(formCard);
+            targetSlot.classList.remove('hidden');
+            const isReturn = kind === 'returns';
+            document.querySelectorAll('input[name="op-out-mode"]').forEach(input => {
+                input.checked = input.value === (isReturn ? 'RETURN_TECH' : 'ISSUE_TECH');
+            });
+            document.getElementById('outbound-mode-picker').classList.toggle('hidden', isReturn);
+            document.getElementById('outbound-form-title').textContent = isReturn ? 'Omborga Vozvrat Qilish' : 'Ombordan Chiqim Qilish';
+            toggleOutTargetField();
+            targetSlot.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function refreshUI() {
@@ -13862,7 +13939,12 @@
                         <input type="number" class="op-item-unit-price w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm" min="0.01" step="any" required placeholder="Narxi" oninput="updateOperationTotal('${prefix}')">
                     </div>
                 </div>
-                <p class="text-right text-xs text-slate-500">Qator jami: <strong class="op-item-line-total text-slate-800">0 so'm</strong></p>`;
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="addOperationItemRow('${prefix}')" class="op-item-add-next hidden px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold rounded-lg">
+                        <i class="fa-solid fa-plus mr-1"></i> Yana tovar qo'shish
+                    </button>
+                    <p class="ml-auto text-right text-xs text-slate-500">Qator jami: <strong class="op-item-line-total text-slate-800">0 so'm</strong></p>
+                </div>`;
             container.appendChild(row);
             updateOperationProductOptions(row, productId);
             if (row.querySelector('.op-item-product').value) setOperationItemDefaultPrice(row.querySelector('.op-item-product'));
@@ -13876,6 +13958,11 @@
                 row.querySelector('.op-item-number').textContent = `${index + 1}-tovar`;
                 row.querySelector('.op-item-remove').disabled = rows.length === 1;
                 row.querySelector('.op-item-remove').classList.toggle('opacity-40', rows.length === 1);
+                const hasProduct = Boolean(row.querySelector('.op-item-product').value);
+                const qty = parseFloat(row.querySelector('.op-item-qty').value);
+                const price = parseFloat(row.querySelector('.op-item-unit-price').value);
+                const canAddAnother = hasProduct && Number.isFinite(qty) && qty > 0 && Number.isFinite(price) && price > 0;
+                row.querySelector('.op-item-add-next').classList.toggle('hidden', !canAddAnother);
             });
         }
 
@@ -13931,7 +14018,8 @@
         }
 
         function updateOperationTotal(prefix) {
-            const rows = [...document.querySelectorAll(`#${prefix}-items .op-item-row`)];
+            const container = document.getElementById(`${prefix}-items`);
+            const rows = [...container.querySelectorAll('.op-item-row')];
             let total = 0;
             rows.forEach(row => {
                 const qty = parseFloat(row.querySelector('.op-item-qty').value);
@@ -13941,6 +14029,7 @@
                 total += lineTotal;
             });
             document.getElementById(`${prefix}-total`).textContent = formatMoney(total);
+            updateOperationItemRowControls(container);
         }
 
         function resetOperationItemRows(prefix) {
@@ -14002,13 +14091,15 @@
             e.target.reset();
             resetOperationItemRows('op-in');
             setTodayDates();
+            hideOperationForms();
             refreshUI();
             showToast(`${items.length} turdagi tovar omborga kirim qilindi.`, "success");
         }
 
         function submitOutboundOp(e) {
             e.preventDefault();
-            const mode = document.querySelector('input[name="op-out-mode"]:checked').value;
+            const isReturnForm = document.getElementById('outbound-form-card').parentElement.id === 'return-form-slot';
+            const mode = isReturnForm ? 'RETURN_TECH' : document.querySelector('input[name="op-out-mode"]:checked').value;
             const items = getOperationFormItems('op-out');
             const date = document.getElementById('op-out-date').value;
 
@@ -14150,6 +14241,7 @@
             resetOperationItemRows('op-out');
             setTodayDates();
             toggleOutTargetField();
+            hideOperationForms();
             refreshUI();
             showToast(`${items.length} turdagi tovar bo‘yicha operatsiya rasmiylashtirildi.`, "success");
         }
@@ -14167,6 +14259,7 @@
         function renderOperationsLog() {
             const inboundSearch = (document.getElementById('inbound-history-search')?.value || '').trim().toLowerCase();
             const outboundSearch = (document.getElementById('outbound-history-search')?.value || '').trim().toLowerCase();
+            const returnSearch = (document.getElementById('return-history-search')?.value || '').trim().toLowerCase();
             const renderRows = (logs, emptyText, search) => {
                 const visibleLogs = logs.filter(log =>
                     !search || [log.productName, log.target, log.byUser].join(' ').toLowerCase().includes(search)
@@ -14197,7 +14290,9 @@
             document.getElementById('inbound-log-tbody').innerHTML =
                 renderRows(auditLogs.filter(log => log.type === 'IN'), 'Hozircha kirim mavjud emas.', inboundSearch);
             document.getElementById('outbound-log-tbody').innerHTML =
-                renderRows(auditLogs.filter(log => log.type !== 'IN'), 'Hozircha chiqim mavjud emas.', outboundSearch);
+                renderRows(auditLogs.filter(log => log.type === 'ISSUE_TECH' || log.type === 'DIRECT_SALE'), 'Hozircha chiqim mavjud emas.', outboundSearch);
+            document.getElementById('return-log-tbody').innerHTML =
+                renderRows(auditLogs.filter(log => log.type === 'RETURN_TECH'), 'Hozircha vozvrat mavjud emas.', returnSearch);
         }
 
         function jumpToInbound(prodId) {
@@ -14499,8 +14594,13 @@
 
         function exportTransactionsCSV(direction) {
             const headers = ["Sana", "Operatsiya", "Mahsulot", "Miqdor", "Birlik", "Bir dona narxi", "Jami summa", "Ob'ekt/Manba", "Hodim"];
-            const logs = auditLogs.filter(log => direction === 'inbound' ? log.type === 'IN' : log.type !== 'IN');
-            const label = direction === 'inbound' ? 'Kirimlar' : 'Chiqimlar';
+            const typeMatches = {
+                inbound: log => log.type === 'IN',
+                outbound: log => log.type === 'ISSUE_TECH' || log.type === 'DIRECT_SALE',
+                returns: log => log.type === 'RETURN_TECH'
+            };
+            const label = { inbound: 'Kirimlar', outbound: 'Chiqimlar', returns: 'Vozvratlar' }[direction];
+            const logs = auditLogs.filter(typeMatches[direction]);
             const rows = logs.map(l => [
                 l.date,
                 l.type,
@@ -14517,15 +14617,20 @@
         }
 
         function clearTransactionHistory(direction) {
-            const isInbound = direction === 'inbound';
-            const label = isInbound ? 'kirim' : 'chiqim';
-            const matchingLogs = auditLogs.filter(log => isInbound ? log.type === 'IN' : log.type !== 'IN');
+            const typeMatches = {
+                inbound: log => log.type === 'IN',
+                outbound: log => log.type === 'ISSUE_TECH' || log.type === 'DIRECT_SALE',
+                returns: log => log.type === 'RETURN_TECH'
+            };
+            const labels = { inbound: 'kirim', outbound: 'chiqim', returns: 'vozvrat' };
+            const label = labels[direction];
+            const matchingLogs = auditLogs.filter(typeMatches[direction]);
             if (matchingLogs.length === 0) {
                 showToast(`Tozalash uchun ${label} operatsiyasi topilmadi.`, "info");
                 return;
             }
             if (!window.confirm(`Hamma ${label} operatsiyalari tarixdan o'chiriladi. Ishonchingiz komilmi?`)) return;
-            auditLogs = auditLogs.filter(log => isInbound ? log.type !== 'IN' : log.type === 'IN');
+            auditLogs = auditLogs.filter(log => !typeMatches[direction](log));
             saveAllData();
             refreshUI();
             showToast(`Barcha ${label} operatsiyalari o'chirildi.`, "success");
