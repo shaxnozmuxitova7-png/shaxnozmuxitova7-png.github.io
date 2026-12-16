@@ -639,12 +639,17 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-700 mb-1">Miqdori *</label>
-                                        <input type="number" id="op-in-qty" min="1" step="any" required placeholder="100" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <input type="number" id="op-in-qty" min="1" step="any" required placeholder="100" oninput="updateOperationTotal('op-in')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sana *</label>
-                                        <input type="date" id="op-in-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bir dona narxi (so'm) *</label>
+                                        <input type="number" id="op-in-unit-price" min="0.01" step="any" required placeholder="Masalan: 25 000" oninput="updateOperationTotal('op-in')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                     </div>
+                                </div>
+                                <p class="text-xs text-slate-500">Jami summa: <strong id="op-in-total" class="text-slate-800">0 so'm</strong></p>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Sana *</label>
+                                    <input type="date" id="op-in-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Yetkazib beruvchi / Nakladnoy № *</label>
@@ -677,6 +682,8 @@
                                         <th class="py-3 px-4">Operatsiya</th>
                                         <th class="py-3 px-4">Mahsulot</th>
                                         <th class="py-3 px-4">Miqdor</th>
+                                        <th class="py-3 px-4 text-right">Bir dona narxi</th>
+                                        <th class="py-3 px-4 text-right">Jami summa</th>
                                         <th class="py-3 px-4">Manba</th>
                                         <th class="py-3 px-4">Mas'ul</th>
                                         <th class="py-3 px-4 text-right">Amal</th>
@@ -762,12 +769,17 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-700 mb-1">Miqdori *</label>
-                                        <input type="number" id="op-out-qty" min="1" step="any" required placeholder="20" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <input type="number" id="op-out-qty" min="1" step="any" required placeholder="20" oninput="updateOperationTotal('op-out')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sana *</label>
-                                        <input type="date" id="op-out-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bir dona narxi (so'm) *</label>
+                                        <input type="number" id="op-out-unit-price" min="0.01" step="any" required placeholder="Masalan: 30 000" oninput="updateOperationTotal('op-out')" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                                     </div>
+                                </div>
+                                <p class="text-xs text-slate-500">Jami summa: <strong id="op-out-total" class="text-slate-800">0 so'm</strong></p>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Sana *</label>
+                                    <input type="date" id="op-out-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 </div>
 
                                 <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-xs transition flex items-center justify-center gap-2">
@@ -797,6 +809,8 @@
                                         <th class="py-3 px-4">Operatsiya</th>
                                         <th class="py-3 px-4">Mahsulot</th>
                                         <th class="py-3 px-4">Miqdor</th>
+                                        <th class="py-3 px-4 text-right">Bir dona narxi</th>
+                                        <th class="py-3 px-4 text-right">Jami summa</th>
                                         <th class="py-3 px-4">Ob'ekt / Manba</th>
                                         <th class="py-3 px-4">Tasdiqlagan Hodim</th>
                                         <th class="py-3 px-4 text-right">Amal</th>
@@ -13592,10 +13606,18 @@
             }
         }
 
+        function updateOperationTotal(prefix) {
+            const qty = parseFloat(document.getElementById(`${prefix}-qty`).value);
+            const unitPrice = parseFloat(document.getElementById(`${prefix}-unit-price`).value);
+            const total = Number.isFinite(qty) && Number.isFinite(unitPrice) ? qty * unitPrice : 0;
+            document.getElementById(`${prefix}-total`).textContent = formatMoney(total);
+        }
+
         function submitInboundOp(e) {
             e.preventDefault();
             const prodId = document.getElementById('op-in-product').value;
             const qty = parseFloat(document.getElementById('op-in-qty').value);
+            const unitPrice = parseFloat(document.getElementById('op-in-unit-price').value);
             const date = document.getElementById('op-in-date').value;
             const source = document.getElementById('op-in-source').value.trim();
 
@@ -13608,12 +13630,17 @@
                 showToast("Kirim miqdori 0 dan katta bo'lishi kerak!", "error");
                 return;
             }
+            if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+                showToast("Bir dona kirim narxi 0 dan katta bo'lishi kerak!", "error");
+                return;
+            }
             if (!date || !source) {
                 showToast("Sana va yetkazib beruvchi maydonini to'ldiring!", "error");
                 return;
             }
 
             prod.qty += qty;
+            prod.buyPrice = unitPrice;
             auditLogs.push({
                 id: 'l' + Date.now(),
                 date,
@@ -13622,6 +13649,8 @@
                 productName: prod.name,
                 qty,
                 unit: prod.unit,
+                unitPrice,
+                totalValue: qty * unitPrice,
                 target: source,
                 byUser: currentUser.fullName
             });
@@ -13629,6 +13658,7 @@
             saveAllData();
             e.target.reset();
             setTodayDates();
+            updateOperationTotal('op-in');
             refreshUI();
             showToast(`+${qty} ${prod.unit} "${prod.name}" omborga kirim qilindi.`, "success");
         }
@@ -13638,6 +13668,7 @@
             const mode = document.querySelector('input[name="op-out-mode"]:checked').value;
             const prodId = document.getElementById('op-out-product').value;
             const qty = parseFloat(document.getElementById('op-out-qty').value);
+            const unitPrice = parseFloat(document.getElementById('op-out-unit-price').value);
             const date = document.getElementById('op-out-date').value;
 
             const prod = products.find(p => p.id === prodId);
@@ -13647,6 +13678,10 @@
             }
             if (!Number.isFinite(qty) || qty <= 0) {
                 showToast("Operatsiya miqdori 0 dan katta bo'lishi kerak!", "error");
+                return;
+            }
+            if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+                showToast("Bir dona chiqim narxi 0 dan katta bo'lishi kerak!", "error");
                 return;
             }
             if (!date) {
@@ -13669,6 +13704,8 @@
                     productName: prod.name,
                     qty,
                     unit: prod.unit,
+                    unitPrice,
+                    totalValue: qty * unitPrice,
                     target: client,
                     byUser: currentUser.fullName
                 });
@@ -13712,7 +13749,7 @@
                     if (existingItem) {
                         existingItem.qty += qty;
                         existingItem.issuedQty = (existingItem.issuedQty ?? existingItem.qty - qty) + qty;
-                        existingItem.issuedValue = (existingItem.issuedValue ?? (existingItem.qty - qty) * existingItem.unitPrice) + qty * prod.sellPrice;
+                        existingItem.issuedValue = (existingItem.issuedValue ?? (existingItem.qty - qty) * existingItem.unitPrice) + qty * unitPrice;
                         existingItem.returnedQty = existingItem.returnedQty ?? 0;
                         existingItem.unitPrice = existingItem.issuedValue / existingItem.issuedQty;
                     } else {
@@ -13723,9 +13760,9 @@
                             qty,
                             issuedQty: qty,
                             returnedQty: 0,
-                            issuedValue: qty * prod.sellPrice,
+                            issuedValue: qty * unitPrice,
                             unit: prod.unit,
-                            unitPrice: prod.sellPrice
+                            unitPrice
                         });
                     }
                     auditLogs.push({
@@ -13736,6 +13773,8 @@
                         productName: prod.name,
                         qty,
                         unit: prod.unit,
+                        unitPrice,
+                        totalValue: qty * unitPrice,
                         target: targetName,
                         byUser: currentUser.fullName
                     });
@@ -13762,6 +13801,8 @@
                         productName: prod.name,
                         qty,
                         unit: prod.unit,
+                        unitPrice,
+                        totalValue: qty * unitPrice,
                         target: targetName,
                         byUser: currentUser.fullName
                     });
@@ -13771,6 +13812,8 @@
 
             saveAllData();
             document.getElementById('op-out-qty').value = '';
+            document.getElementById('op-out-unit-price').value = '';
+            updateOperationTotal('op-out');
             refreshUI();
         }
 
@@ -13798,6 +13841,8 @@
                         <td class="py-3 px-4 whitespace-nowrap">${getOpBadge(l.type)}</td>
                         <td class="py-3 px-4 font-bold text-slate-800">${l.productName}</td>
                         <td class="py-3 px-4 font-bold text-slate-700">${l.qty} ${l.unit}</td>
+                        <td class="py-3 px-4 text-right text-slate-600 whitespace-nowrap">${Number.isFinite(Number(l.unitPrice)) ? formatMoney(l.unitPrice) : '—'}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-slate-800 whitespace-nowrap">${Number.isFinite(Number(l.totalValue)) ? formatMoney(l.totalValue) : Number.isFinite(Number(l.unitPrice)) ? formatMoney(l.qty * l.unitPrice) : '—'}</td>
                         <td class="py-3 px-4 text-xs text-slate-600">${l.target}</td>
                         <td class="py-3 px-4 text-xs font-semibold text-slate-500"><i class="fa-solid fa-user-check text-blue-500 mr-1"></i>${l.byUser}</td>
                         <td class="py-3 px-4 text-right">
@@ -13807,7 +13852,7 @@
                         </td>
                     </tr>
                 `).join('')
-                : `<tr><td colspan="7" class="py-6 px-4 text-center text-sm text-slate-400">${search ? 'Qidiruv bo‘yicha operatsiya topilmadi.' : emptyText}</td></tr>`;
+                : `<tr><td colspan="9" class="py-6 px-4 text-center text-sm text-slate-400">${search ? 'Qidiruv bo‘yicha operatsiya topilmadi.' : emptyText}</td></tr>`;
             };
             document.getElementById('inbound-log-tbody').innerHTML =
                 renderRows(auditLogs.filter(log => log.type === 'IN'), 'Hozircha kirim mavjud emas.', inboundSearch);
@@ -14106,10 +14151,20 @@
         }
 
         function exportTransactionsCSV(direction) {
-            const headers = ["Sana", "Operatsiya", "Mahsulot", "Miqdor", "Birlik", "Ob'ekt/Manba", "Hodim"];
+            const headers = ["Sana", "Operatsiya", "Mahsulot", "Miqdor", "Birlik", "Bir dona narxi", "Jami summa", "Ob'ekt/Manba", "Hodim"];
             const logs = auditLogs.filter(log => direction === 'inbound' ? log.type === 'IN' : log.type !== 'IN');
             const label = direction === 'inbound' ? 'Kirimlar' : 'Chiqimlar';
-            const rows = logs.map(l => [l.date, l.type, l.productName, l.qty, l.unit, l.target, l.byUser]);
+            const rows = logs.map(l => [
+                l.date,
+                l.type,
+                l.productName,
+                l.qty,
+                l.unit,
+                l.unitPrice ?? '',
+                l.totalValue ?? (Number.isFinite(Number(l.unitPrice)) ? l.qty * l.unitPrice : ''),
+                l.target,
+                l.byUser
+            ]);
             exportCSV(`Exclusive_House_${label}_${new Date().toISOString().slice(0,10)}.csv`, [headers, ...rows]);
             showToast(`${label} tarixi yuklandi!`, "success");
         }
