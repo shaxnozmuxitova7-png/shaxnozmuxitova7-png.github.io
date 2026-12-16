@@ -12903,7 +12903,7 @@
             })[char]);
         }
 
-        function openActDocument({ title, date, address, requestText, intro, inspection, finding, work, materialRows, totalValue, conclusion, signatures }) {
+        function openActDocument({ date, address, materialRows, totalValue }) {
             const printWindow = window.open('', '_blank', 'width=900,height=700');
             if (!printWindow) {
                 showToast("Dalolatnomani ochish uchun brauzerda qalqib chiquvchi oynalarga ruxsat bering.", "error");
@@ -12915,7 +12915,7 @@
                 <head>
                     <meta charset="utf-8">
                     <meta name="viewport" content="width=device-width, initial-scale=1">
-                    <title>${escapeHtml(title)}</title>
+                    <title>Dalolatnoma</title>
                     <style>
                         * { box-sizing: border-box; }
                         body { margin: 0; padding: 18mm; color: #111; font: 12pt "Times New Roman", serif; line-height: 1.35; }
@@ -12950,14 +12950,15 @@
                         </header>
                         <div class="address">${address}</div>
                         <div class="center">MUROJAAT MAZMUNI:</div>
-                        <p>${requestText}</p>
-                        <p>Murojaatchining F.I.Sh.: ________________________________________________</p>
+                        <p>________________________________________________________________________</p>
+                        <p>Murojaatchining F.I.Sh.: __________________________________________________</p>
                         <h1 class="center">DALOLATNOMA</h1>
-                        <p>${intro}</p>
+                        <p>“EXCLUSIVE HOUSE SERVICE BOSHQARUV SERVIS KOMPANIYASI” MChJ tomonidan O‘zbekiston Respublikasining “Ko‘p kvartirali uylarni boshqarish to‘g‘risida”gi O‘RQ-581-son Qonuni hamda O‘zbekiston Respublikasi Vazirlar Mahkamasining 2022-yil 3-yanvardagi 3-son “Ko‘p kvartirali uylarni boshqarish faoliyatini amalga oshirish qoidalarini tasdiqlash to‘g‘risida”gi qarori bilan tasdiqlangan qoidalar talablariga muvofiq, ko‘p kvartirali uyning umumiy mol-mulkini tegishli holatda saqlash, aniqlangan nosozliklarni bartaraf etish va joriy ta’mirlash ishlarini rasmiylashtirish maqsadida ushbu dalolatnoma tuzildi. Dalolatnoma mazmuni shundan iboratki, ______-sonli ko‘p kvartirali uyda aniqlangan nosozlik holatini o‘rganish maqsadida manzilga chiqilib, mavjud holat joyida ko‘zdan kechirildi va o‘rganildi.</p>
                         <h2>1. O‘RGANISH NATIJALARI</h2>
-                        <p>${inspection}</p>
-                        <div class="finding-area"><strong>Aniqlangan holat:</strong>${finding ? `<p>${escapeHtml(finding)}</p>` : ''}</div>
-                        <p>${work}</p>
+                        <p>O‘rganish jarayonida ko‘p kvartirali uyning umumiy foydalanishdagi qismida, jumladan, __________________________________________________________ qismida nosozlik holati mavjudligi aniqlandi.</p>
+                        <div class="finding-area"><strong>Aniqlangan holat:</strong></div>
+                        <p>Aniqlangan nosozlik ko‘p kvartirali uyning umumiy mol-mulkini lozim darajada saqlash va undan foydalanishni ta’minlash bilan bog‘liq bo‘lib, uni bartaraf etish uchun tegishli ta’mirlash ishlarini amalga oshirish zarur deb topildi.</p>
+                        <p>Aniqlangan nosozlikni bartaraf etish maqsadida quyidagi ta’mirlash ishlari amalga oshirildi:</p>
                         <h2>SARFLANGAN XOMASHYO VA MATERIALLAR</h2>
                         <p>Ta’mirlash ishlarini amalga oshirish uchun quyidagi xomashyo va materiallardan foydalanildi:</p>
                         <table class="material-table">
@@ -12965,11 +12966,17 @@
                             <tbody>${materialRows}</tbody>
                         </table>
                         <p class="total">Jami sarflangan xomashyo va materiallar qiymati:<br>${escapeHtml(formatActAmount(totalValue))} (__________________________________________________) so‘m.</p>
-                        <h2>XULOSA</h2>
-                        <p>${conclusion}</p>
-                        <p>Ilova: bajarilgan ishlarning fotosuratlari — ____ varaq.</p>
+                        <h2>6. XULOSA</h2>
+                        <p>O‘rganish natijasida aniqlangan nosozlikni bartaraf etish bo‘yicha tegishli ta’mirlash ishlari amalga oshirildi.</p>
+                        <p>Bajarilgan ishlar natijasida aniqlangan muammo bartaraf etildi va foydalanish uchun yaroqli holatga keltirildi.</p>
+                        <p>Mazkur dalolatnoma ko‘p kvartirali uyning umumiy mol-mulkida aniqlangan nosozlikni qayd etish, amalga oshirilgan ta’mirlash ishlarini, sarflangan xomashyo va materiallarni tasdiqlash hamda tegishli buxgalteriya va hisobot hujjatlariga asos sifatida foydalanish uchun tuzildi.</p>
+                        <p>Ilova: bajarilgan ta’mirlash ishlarining fotosuratlari — ____ varaq.</p>
                         <h2>DALOLATNOMANI TUZUVCHILAR:</h2>
-                        <div class="signatures">${signatures.map(label => `<div class="signature">${escapeHtml(label)}:    ____________ _____________________________________</div>`).join('')}</div>
+                        <div class="signatures">
+                            <div class="signature">Dispetcher:    ____________ _____________________________________</div>
+                            <div class="signature">Chilangar:     ____________ _____________________________________</div>
+                            <div class="signature">Chilangar:     ____________ _____________________________________</div>
+                        </div>
                     </main>
                     <script>window.addEventListener('load', () => setTimeout(() => window.print(), 250));<\/script>
                 </body>
@@ -13008,32 +13015,14 @@
                 showToast("Dalolatnoma uchun operatsiya topilmadi.", "error");
                 return;
             }
-            const operationLabels = {
-                IN: 'omborga kirim qilindi',
-                ISSUE_TECH: 'ob’ekt yoki ustaga chiqim qilindi',
-                RETURN_TECH: 'omborga qaytarildi',
-                DIRECT_SALE: 'mijozga sotildi'
-            };
             const unitPrice = Number(log.unitPrice) || 0;
             const totalValue = Number(log.totalValue) || Number(log.qty) * unitPrice;
-            const isInbound = log.type === 'IN';
-            const address = `<p>Manzil: ${escapeHtml(log.target)} MFY</p><p>______-sonli ko‘p kvartirali uy, ______-yo‘lak, ______-xonadon</p>`;
-            const operationDescription = `${escapeHtml(log.productName)} mahsuloti ${escapeHtml(log.qty)} ${escapeHtml(log.unit)} miqdorda ${escapeHtml(operationLabels[log.type] || 'operatsiya qilindi')}.`;
+            const address = `<p>Manzil: ______________________ MFY</p><p>______-sonli ko‘p kvartirali uyning ______-yo‘lagi, ______-xonadoni</p>`;
             openActDocument({
-                title: isInbound ? 'Kirim bo‘yicha dalolatnoma' : 'Chiqim bo‘yicha dalolatnoma',
                 date: actDateParts(log.date),
                 address,
-                requestText: '________________________________________________________________________',
-                intro: isInbound
-                    ? '“EXCLUSIVE HOUSE SERVICE BOSHQARUV SERVIS KOMPANIYASI” MChJ tomonidan omborga qabul qilingan xomashyo va materiallar kirimini rasmiylashtirish maqsadida ushbu dalolatnoma tuzildi.'
-                    : '“EXCLUSIVE HOUSE SERVICE BOSHQARUV SERVIS KOMPANIYASI” MChJ tomonidan ombordan chiqarilgan yoki qaytarilgan xomashyo va materiallar harakatini rasmiylashtirish maqsadida ushbu dalolatnoma tuzildi.',
-                inspection: `${operationDescription} Manba yoki qabul qiluvchi: ${escapeHtml(log.target)}.`,
-                finding: operationDescription,
-                work: `Mazkur operatsiyani rasmiylashtirgan mas’ul xodim: ${escapeHtml(log.byUser)}.`,
                 materialRows: actMaterialRow(1, log.productName, log.unit, log.qty, unitPrice),
-                totalValue,
-                conclusion: `${operationDescription} Dalolatnoma materiallar harakatini qayd etish va tegishli hisob-kitob hujjatlariga asos sifatida foydalanish uchun tuzildi.`,
-                signatures: isInbound ? ['Topshiruvchi', 'Qabul qiluvchi', 'Mas’ul xodim'] : ['Omborchi', 'Qabul qiluvchi', 'Mas’ul xodim']
+                totalValue
             });
         }
 
@@ -13054,22 +13043,12 @@
                 : '<tr><td colspan="6">Ob’ektga material berilmagan.</td></tr>';
             const totalValue = obj.items.reduce((sum, item) =>
                 sum + (Number(item.issuedQty ?? item.qty) - Number(item.returnedQty ?? 0)) * Number(item.unitPrice), 0);
-            const address = `<p>Manzil: ${escapeHtml(obj.title)} MFY</p><p>______-sonli ko‘p kvartirali uy, ______-yo‘lak, ______-xonadon</p>`;
+            const address = `<p>Manzil: ______________________ MFY</p><p>${escapeHtml(obj.title)} ko‘p kvartirali uy</p>`;
             openActDocument({
-                title: 'Ob’ekt bo‘yicha dalolatnoma',
                 date: actDateParts(obj.createdAt),
                 address,
-                requestText: '________________________________________________________________________',
-                intro: '“EXCLUSIVE HOUSE SERVICE BOSHQARUV SERVIS KOMPANIYASI” MChJ tomonidan O‘zbekiston Respublikasining “Ko‘p kvartirali uylarni boshqarish to‘g‘risida”gi O‘RQ-581-son Qonuni hamda O‘zbekiston Respublikasi Vazirlar Mahkamasining 2022-yil 3-yanvardagi 3-son “Ko‘p kvartirali uylarni boshqarish faoliyatini amalga oshirish qoidalarini tasdiqlash to‘g‘risida”gi qarori bilan tasdiqlangan qoidalar talablariga muvofiq, ko‘p kvartirali uyning umumiy mol-mulkini tegishli holatda saqlash, aniqlangan nosozliklarni bartaraf etish va joriy ta’mirlash ishlarini rasmiylashtirish maqsadida ushbu dalolatnoma tuzildi.',
-                inspection: `Dalolatnoma mazmuni shundan iboratki, ${escapeHtml(obj.title)} manzilidagi ko‘p kvartirali uy holati o‘rganildi. Ish turi: ${escapeHtml(obj.desc)}. Mas’ul usta: ${escapeHtml(obj.techName)}.`,
-                finding: obj.desc,
-                work: obj.status === 'CLOSED'
-                    ? 'O‘rganish natijasida belgilangan ishlar yakunlandi va ob’ekt yopildi.'
-                    : 'Ob’ektdagi ta’mirlash ishlari davom etmoqda; quyida berilgan va qaytarilgan materiallar hisobi keltirilgan.',
                 materialRows: rows,
-                totalValue,
-                conclusion: 'Mazkur dalolatnoma ko‘p kvartirali uyning umumiy mol-mulkida amalga oshirilgan ishlarni hamda sarflangan xomashyo va materiallarni tasdiqlash, tegishli buxgalteriya va hisobot hujjatlariga asos sifatida foydalanish uchun tuzildi.',
-                signatures: ['Dispetcher', 'Chilangar', 'Chilangar']
+                totalValue
             });
         }
 
