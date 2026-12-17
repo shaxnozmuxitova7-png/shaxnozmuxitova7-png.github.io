@@ -757,7 +757,7 @@
                                         </label>
                                         <label class="cursor-pointer">
                                             <input type="radio" name="op-out-scope" value="BUILDING" checked onchange="toggleOutTargetField()" class="peer sr-only">
-                                            <span class="block text-center py-2 text-xs font-bold rounded-lg text-slate-600 peer-checked:bg-white peer-checked:text-blue-700 peer-checked:shadow-sm">Dom uchun</span>
+                                            <span class="block text-center py-2 text-xs font-bold rounded-lg text-slate-600 peer-checked:bg-white peer-checked:text-blue-700 peer-checked:shadow-sm">Xonadon uchun</span>
                                         </label>
                                     </div>
                                     <div id="out-home-number-wrapper" class="hidden">
@@ -14506,7 +14506,7 @@
                     if (mode === 'ISSUE_TECH') {
                         issueKind = document.querySelector('input[name="op-out-scope"]:checked').value;
                         if (!['HOME', 'BUILDING'].includes(issueKind)) {
-                            showToast("Chiqim turini tanlang: uy yoki dom uchun.", "error");
+                            showToast("Chiqim turini tanlang: uy yoki xonadon uchun.", "error");
                             return;
                         }
                         if (issueKind === 'HOME') {
@@ -14648,7 +14648,7 @@
                     <tr class="hover:bg-slate-50">
                         <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(l.date || '')}</td>
                         <td class="py-3 px-4 whitespace-nowrap">${getOpBadge(l.type)}</td>
-                        ${direction === 'outbound' ? `<td class="py-3 px-4 text-xs font-semibold text-slate-700">${l.issueKind === 'HOME' ? `Uy uchun${l.homeNumber ? `<br><span class="font-normal text-slate-500">${escapeHtml(l.homeNumber)}</span>` : ''}` : l.issueKind === 'BUILDING' ? 'Dom uchun' : '—'}</td>` : ''}
+                        ${direction === 'outbound' ? `<td class="py-3 px-4 text-xs font-semibold text-slate-700">${l.issueKind === 'HOME' ? `Uy uchun${l.homeNumber ? `<br><span class="font-normal text-slate-500">${escapeHtml(l.homeNumber)}</span>` : ''}` : l.issueKind === 'BUILDING' ? 'Xonadon uchun' : '—'}</td>` : ''}
                         <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(l.productName || '')}</td>
                         <td class="py-3 px-4 font-bold text-slate-700">${escapeHtml(String(l.qty ?? ''))} ${escapeHtml(l.unit || '')}</td>
                         <td class="py-3 px-4 text-right text-slate-600 whitespace-nowrap">${Number.isFinite(Number(l.unitPrice)) ? formatMoney(l.unitPrice) : '—'}</td>
@@ -15675,7 +15675,7 @@
             const rows = logs.map(l => [
                 l.date,
                 l.type,
-                ...(direction === 'outbound' ? [l.issueKind === 'HOME' ? 'Uy uchun' : l.issueKind === 'BUILDING' ? 'Dom uchun' : '', l.homeNumber || ''] : []),
+                ...(direction === 'outbound' ? [l.issueKind === 'HOME' ? 'Uy uchun' : l.issueKind === 'BUILDING' ? 'Xonadon uchun' : '', l.homeNumber || ''] : []),
                 l.productName,
                 l.qty,
                 l.unit,
