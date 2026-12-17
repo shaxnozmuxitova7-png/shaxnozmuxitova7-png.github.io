@@ -13150,11 +13150,19 @@
         }
 
         function actDateParts(dateValue) {
-            const date = dateValue ? new Date(`${dateValue}T00:00:00`) : new Date();
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateValue || ''));
+            if (!match) return { day: '—', month: '—', year: '—' };
+            const year = Number(match[1]);
+            const monthIndex = Number(match[2]) - 1;
+            const day = Number(match[3]);
+            const date = new Date(year, monthIndex, day);
+            if (date.getFullYear() !== year || date.getMonth() !== monthIndex || date.getDate() !== day) {
+                return { day: '—', month: '—', year: '—' };
+            }
             return {
-                day: String(date.getDate()).padStart(2, '0'),
-                month: date.toLocaleDateString('uz-UZ', { month: 'long' }),
-                year: date.getFullYear()
+                day: String(day).padStart(2, '0'),
+                month: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][monthIndex],
+                year
             };
         }
 
@@ -13294,8 +13302,13 @@
             const totalValue = obj.items.reduce((sum, item) =>
                 sum + (Number(item.issuedQty ?? item.qty) - Number(item.returnedQty ?? 0)) * Number(item.unitPrice), 0);
             const address = `<p>Manzil: ______________________ MFY</p><p>${escapeHtml(obj.title)} ko‘p kvartirali uy</p>`;
+            const objectTarget = `${obj.title} (${obj.techName})`;
+            const lastOperation = auditLogs.filter(log =>
+                (log.type === 'ISSUE_TECH' || log.type === 'RETURN_TECH') &&
+                log.target === objectTarget && /^\d{4}-\d{2}-\d{2}$/.test(String(log.date || ''))
+            ).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
             openActDocument({
-                date: actDateParts(obj.createdAt),
+                date: actDateParts(lastOperation?.date || obj.createdAt),
                 address,
                 materialRows: rows,
                 totalValue
@@ -14669,6 +14682,7 @@
                 showToast("Kassa operatsiyasi topilmadi.", "error");
                 return;
             }
+            switchTab('cash');
             openCashForm(operation.type, operation.category || 'GENERAL');
             cashOperationEditingId = operation.id;
             document.getElementById('cash-date').value = operation.date;
@@ -14703,7 +14717,14 @@
             }
             const [whole, fraction = ''] = amountText.split('.');
             const amountMinor = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
-            const totals = cashTotals();
+            const baseCashOperations = cashOperationEditingId
+                ? cashOperations.filter(operation => operation.id !== cashOperationEditingId)
+                : cashOperations;
+            const totals = baseCashOperations.reduce((sum, operation) => {
+                if (operation.type === 'IN') sum.income += operation.amountMinor;
+                else sum.expense += operation.amountMinor;
+                return sum;
+            }, { income: 0, expense: 0 });
             if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 ||
                 !Number.isSafeInteger(totals.income + totals.expense + amountMinor)) {
                 showToast("Summani tekshiring: u 0 dan katta va belgilangan chegarada bo'lishi kerak.", "error");
@@ -14738,6 +14759,7 @@
             event.target.reset();
             document.getElementById('cash-form-card').classList.add('hidden');
             renderCashOperations();
+            renderServiceObjects();
             showToast("Kassa operatsiyasi saqlandi.", "success");
         }
 
@@ -14815,6 +14837,7 @@
             cashOperations = cashOperations.filter(item => item.id !== id);
             saveAllData();
             renderCashOperations();
+            renderServiceObjects();
             showToast("Kassa operatsiyasi o'chirildi.", "success");
         }
 
@@ -14905,6 +14928,42 @@
                         </table>
                     </div>`
                     : `<p class="text-xs text-slate-400 italic py-2">Hali material biriktirilmagan</p>`;
+                const objectCashOperations = cashOperations
+                    .filter(operation => String(operation.objectId || '') === String(obj.id))
+                    .slice()
+                    .reverse();
+                const objectCashHtml = objectCashOperations.length
+                    ? `<div class="mt-4">
+                        <p class="text-[11px] font-bold text-slate-500 uppercase mb-2">Obyektga berilgan pul va bajarilgan ishlar</p>
+                        <div class="overflow-x-auto rounded-lg border border-slate-200">
+                            <table class="w-full min-w-[560px] text-[11px]">
+                                <thead class="bg-slate-100 text-slate-500">
+                                    <tr>
+                                        <th class="px-2 py-2 text-left">Sana</th>
+                                        <th class="px-2 py-2 text-left">Tur / bajarilgan ish</th>
+                                        <th class="px-2 py-2 text-left">Izoh</th>
+                                        <th class="px-2 py-2 text-right">Summa</th>
+                                        <th class="px-2 py-2 text-right">Amal</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${objectCashOperations.map(operation => `
+                                        <tr>
+                                            <td class="px-2 py-2 whitespace-nowrap">${escapeHtml(operation.date)}</td>
+                                            <td class="px-2 py-2 font-semibold">${operation.category === 'OBJECT_GIVEN' ? 'Obyektga pul berildi' : 'Obyekt ishi uchun xarajat'}</td>
+                                            <td class="px-2 py-2">${escapeHtml(operation.description)}</td>
+                                            <td class="px-2 py-2 text-right whitespace-nowrap">${formatCash(operation.amountMinor)}</td>
+                                            <td class="px-2 py-2 text-right whitespace-nowrap">
+                                                <button type="button" data-id="${escapeHtml(operation.id)}" onclick="openCashEdit(this.dataset.id)" class="px-2 py-1 text-amber-700 hover:bg-amber-50 border border-amber-200 rounded" title="Tahrirlash"><i class="fa-solid fa-pen"></i></button>
+                                                <button type="button" data-id="${escapeHtml(operation.id)}" onclick="deleteCashOperation(this.dataset.id)" class="px-2 py-1 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded" title="O'chirish"><i class="fa-solid fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>`
+                    : `<div class="mt-4"><p class="text-[11px] font-bold text-slate-500 uppercase mb-2">Obyektga berilgan pul va bajarilgan ishlar</p><p class="text-xs text-slate-400 italic">Hali pul berish yoki bajarilgan ish kiritilmagan</p></div>`;
 
                 return `
                     <div class="bg-white rounded-2xl border ${isClosed ? 'border-slate-200 opacity-75' : 'border-blue-200/80'} p-5 shadow-xs flex flex-col justify-between">
@@ -14932,6 +14991,7 @@
                                 <p class="text-[11px] font-bold text-slate-500 uppercase mb-2">Dom bo'yicha materiallar hisobi</p>
                                 ${itemsHtml}
                             </div>
+                            ${objectCashHtml}
                         </div>
 
                         <div class="mt-4 pt-3 border-t border-slate-100">
