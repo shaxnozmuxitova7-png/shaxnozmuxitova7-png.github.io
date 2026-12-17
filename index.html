@@ -939,6 +939,13 @@
                                 <i class="fa-solid fa-house"></i> Yangi Dom Ochish
                             </button>
                         </div>
+                        <form onsubmit="event.preventDefault(); renderServiceObjects();" class="w-full flex flex-col sm:flex-row gap-2">
+                            <input id="service-object-search" type="search" oninput="renderServiceObjects()" placeholder="Obyekt, usta yoki ish turi bo'yicha qidirish..." class="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-sm">
+                            <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-lg">
+                                <i class="fa-solid fa-magnifying-glass mr-1"></i> Qidirish
+                            </button>
+                            <button type="button" onclick="clearServiceObjectSearch()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-lg">Tozalash</button>
+                        </form>
                     </div>
 
                     <div id="service-objects-grid" class="grid grid-cols-1 gap-5">
@@ -15093,7 +15100,16 @@
 
         function renderServiceObjects() {
             const grid = document.getElementById('service-objects-grid');
-            grid.innerHTML = serviceObjects.map(obj => {
+            const search = (document.getElementById('service-object-search')?.value || '').trim().toLowerCase();
+            const visibleObjects = serviceObjects.filter(obj =>
+                !search || [obj.title, obj.techName, obj.desc, obj.status, obj.status === 'CLOSED' ? 'yopilgan yopiq' : 'faol ochiq']
+                    .join(' ').toLowerCase().includes(search)
+            );
+            if (!visibleObjects.length) {
+                grid.innerHTML = `<p class="bg-white border border-slate-200 rounded-xl p-5 text-sm text-slate-500">${search ? 'Qidiruv bo‘yicha obyekt topilmadi.' : 'Hozircha obyektlar yo‘q.'}</p>`;
+                return;
+            }
+            grid.innerHTML = visibleObjects.map(obj => {
                 const isClosed = obj.status === 'CLOSED';
                 const isExpanded = expandedServiceObjectId === String(obj.id);
                 const totalSum = obj.items.reduce((s, i) => s + (i.issuedValue ?? i.qty * i.unitPrice), 0);
@@ -15237,6 +15253,11 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function clearServiceObjectSearch() {
+            document.getElementById('service-object-search').value = '';
+            renderServiceObjects();
         }
 
         function toggleServiceObjectDetails(objectId) {
