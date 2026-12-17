@@ -13032,6 +13032,7 @@
         let cashOperationEditingId = null;
         let pendingObjectPhoto = '';
         let objectPhotoWasRemoved = false;
+        let expandedServiceObjectId = null;
         let currentUser = null;
         let chartInstance = null;
         let ordersPage = 1;
@@ -15094,6 +15095,7 @@
             const grid = document.getElementById('service-objects-grid');
             grid.innerHTML = serviceObjects.map(obj => {
                 const isClosed = obj.status === 'CLOSED';
+                const isExpanded = expandedServiceObjectId === String(obj.id);
                 const totalSum = obj.items.reduce((s, i) => s + (i.issuedValue ?? i.qty * i.unitPrice), 0);
                 const remainingSum = obj.items.reduce((s, i) => s + (i.qty * i.unitPrice), 0);
                 const itemsHtml = obj.items.length > 0
@@ -15162,24 +15164,30 @@
                     : `<div class="mt-4"><p class="text-[11px] font-bold text-slate-500 uppercase mb-2">Obyektga berilgan pul va bajarilgan ishlar</p><p class="text-xs text-slate-400 italic">Hali pul berish yoki bajarilgan ish kiritilmagan</p></div>`;
 
                 return `
-                    <div class="bg-white rounded-2xl border ${isClosed ? 'border-slate-200 opacity-75' : 'border-blue-200/80'} p-5 shadow-xs flex flex-col justify-between">
-                        <div>
-                            ${obj.photo ? `<img src="${escapeHtml(obj.photo)}" alt="${escapeHtml(obj.title)} obyekti rasmi" loading="lazy" class="w-full h-44 object-cover rounded-xl border border-slate-200 mb-4">` : ''}
-                            <div class="flex items-start justify-between gap-2 mb-3">
-                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isClosed ? 'bg-slate-100 text-slate-600' : 'bg-emerald-100 text-emerald-700'}">
-                                    ${isClosed ? 'Yopilgan Ob\'ekt' : 'Jarayonda (Faol)'}
+                    <div class="bg-white rounded-2xl border ${isClosed ? 'border-slate-200 opacity-75' : 'border-blue-200/80'} p-4 sm:p-5 shadow-xs">
+                        <button type="button" aria-expanded="${isExpanded}" aria-controls="service-object-details-${escapeHtml(obj.id)}" onclick="toggleServiceObjectDetails('${escapeHtml(obj.id)}')" class="w-full flex items-center gap-3 text-left">
+                            ${obj.photo
+                                ? `<img src="${escapeHtml(obj.photo)}" alt="" loading="lazy" class="w-14 h-14 object-cover rounded-lg border border-slate-200 shrink-0">`
+                                : `<span class="w-14 h-14 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-house text-lg"></i></span>`}
+                            <span class="min-w-0 flex-1">
+                                <span class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-base text-slate-900">${escapeHtml(obj.title)}</span>
+                                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${isClosed ? 'bg-slate-100 text-slate-600' : 'bg-emerald-100 text-emerald-700'}">${isClosed ? 'Yopilgan' : 'Faol'}</span>
                                 </span>
-                                <span class="text-[11px] text-slate-400">${obj.createdAt}</span>
-                            </div>
-                            <h4 class="font-bold text-base text-slate-900 leading-snug">${obj.title}</h4>
-                            <p class="text-xs text-slate-500 mt-1">${obj.desc}</p>
+                                <span class="block text-xs text-slate-500 mt-1">${escapeHtml(obj.techName)} · ${escapeHtml(obj.createdAt)}</span>
+                            </span>
+                            <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-slate-500 shrink-0"></i>
+                        </button>
+                        <div id="service-object-details-${escapeHtml(obj.id)}" class="${isExpanded ? '' : 'hidden'} mt-4">
+                        <div>
+                            <p class="text-xs text-slate-500">${escapeHtml(obj.desc)}</p>
 
                             <div class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-2.5">
                                 <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
                                     <i class="fa-solid fa-helmet-safety"></i>
                                 </div>
                                 <div>
-                                    <p class="text-xs font-bold text-slate-800">${obj.techName}</p>
+                                    <p class="text-xs font-bold text-slate-800">${escapeHtml(obj.techName)}</p>
                                     <p class="text-[10px] text-slate-400">Mas'ul brigada rahbari</p>
                                 </div>
                             </div>
@@ -15225,9 +15233,20 @@
                                 </button>
                             ` : ''}
                         </div>
+                        </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        function toggleServiceObjectDetails(objectId) {
+            const object = serviceObjects.find(item => String(item.id) === String(objectId));
+            if (!object) {
+                showToast("Obyekt topilmadi.", "error");
+                return;
+            }
+            expandedServiceObjectId = expandedServiceObjectId === String(objectId) ? null : String(objectId);
+            renderServiceObjects();
         }
 
         function startObjectMaterialIssue(objectId) {
