@@ -1036,6 +1036,45 @@
         </div>
     </div>
 
+    <div id="transaction-edit-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-base text-slate-900">Ombor operatsiyasini tahrirlash</h3>
+                <button type="button" onclick="closeModal('transaction-edit-modal')" class="text-slate-400 hover:text-slate-700 p-1" aria-label="Yopish"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveTransactionEdit(event)" class="p-5 space-y-4">
+                <input type="hidden" id="transaction-edit-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mahsulot</label>
+                    <p id="transaction-edit-product" class="px-3 py-2.5 bg-slate-100 rounded-lg text-sm font-semibold text-slate-800"></p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="transaction-edit-date" class="block text-xs font-semibold text-slate-700 mb-1">Sana *</label>
+                        <input id="transaction-edit-date" type="date" required class="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label for="transaction-edit-qty" class="block text-xs font-semibold text-slate-700 mb-1">Miqdor *</label>
+                        <input id="transaction-edit-qty" type="number" min="0.01" step="any" required class="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label for="transaction-edit-price" class="block text-xs font-semibold text-slate-700 mb-1">Birlik narxi *</label>
+                        <input id="transaction-edit-price" type="number" min="0.01" step="any" required class="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label for="transaction-edit-target" class="block text-xs font-semibold text-slate-700 mb-1">Manba / izoh</label>
+                    <input id="transaction-edit-target" type="text" maxlength="250" class="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm">
+                    <p id="transaction-edit-target-note" class="hidden mt-1 text-xs text-slate-500">Chiqim va vozvratda obyekt/usta hisobi buzilmasligi uchun manzil o'zgartirilmaydi.</p>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('transaction-edit-modal')" class="px-4 py-2.5 bg-slate-100 text-slate-700 text-sm font-bold rounded-xl">Bekor qilish</button>
+                    <button type="submit" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl">O'zgarishni saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- New order modal -->
     <div id="order-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-lg max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
@@ -12976,6 +13015,7 @@
         let technicianMaterials = [];
         let auditLogs = [];
         let cashOperations = [];
+        let cashOperationEditingId = null;
         let currentUser = null;
         let chartInstance = null;
         let ordersPage = 1;
@@ -14371,6 +14411,9 @@
                         <td class="py-3 px-4 text-xs text-slate-600">${l.target}</td>
                         <td class="py-3 px-4 text-xs font-semibold text-slate-500"><i class="fa-solid fa-user-check text-blue-500 mr-1"></i>${l.byUser}</td>
                         <td class="py-3 px-4 text-right">
+                            <button onclick="openTransactionEdit('${escapeHtml(l.id)}')" title="Operatsiyani tahrirlash" class="px-2 py-1.5 text-amber-700 hover:text-white hover:bg-amber-500 border border-amber-200 rounded-lg">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
                             <button onclick="printTransactionAct('${escapeHtml(l.id)}')" title="Ushbu operatsiya dalolatnomasini chop etish" class="px-2 py-1.5 text-blue-700 hover:text-white hover:bg-blue-600 border border-blue-200 rounded-lg">
                                 <i class="fa-solid fa-file-lines text-xs"></i> Dalolatnoma
                             </button>
@@ -14388,6 +14431,155 @@
                 renderRows(auditLogs.filter(log => log.type === 'ISSUE_TECH' || log.type === 'DIRECT_SALE'), 'Hozircha chiqim mavjud emas.', outboundSearch);
             document.getElementById('return-log-tbody').innerHTML =
                 renderRows(auditLogs.filter(log => log.type === 'RETURN_TECH'), 'Hozircha vozvrat mavjud emas.', returnSearch);
+        }
+
+        function getTransactionStockTarget(log, product) {
+            const target = String(log.target || '');
+            if (target.startsWith('Usta: ')) {
+                const techName = target.slice('Usta: '.length).trim();
+                const stock = technicianMaterials.find(item => item.techName === techName);
+                const items = stock?.items;
+                return { items, item: items?.find(entry => String(entry.productId) === String(product.id) || entry.name === product.name) };
+            }
+            const object = serviceObjects.find(entry => target === `${entry.title} (${entry.techName})`);
+            const items = object?.items;
+            return { items, item: items?.find(entry => String(entry.productId) === String(product.id) || entry.name === product.name) };
+        }
+
+        function adjustTransactionStock(log, nextQty, nextPrice, nextTarget, allowZero = false) {
+            const oldQty = Number(log.qty);
+            const storedPrice = Number(log.unitPrice);
+            const oldPrice = Number.isFinite(storedPrice) && storedPrice >= 0 ? storedPrice : 0;
+            const delta = nextQty - oldQty;
+            const product = products.find(item =>
+                String(item.id) === String(log.productId) ||
+                item.name.trim().toLowerCase() === String(log.productName || '').trim().toLowerCase()
+            );
+            if (!product || !Number.isFinite(oldQty) || oldQty <= 0 ||
+                !Number.isFinite(nextQty) || nextQty < 0 || (!allowZero && nextQty === 0) ||
+                !Number.isFinite(nextPrice) || (allowZero ? nextPrice < 0 : nextPrice <= 0)) {
+                return "Operatsiya yoki mahsulot ma'lumotlari noto'g'ri.";
+            }
+
+            const productQty = Number(product.qty) || 0;
+            let stockTarget = null;
+            let nextHeldQty = 0;
+            let nextIssuedQty = 0;
+            let nextReturnedQty = 0;
+            let nextIssuedValue = 0;
+
+            if (log.type === 'IN') {
+                if (productQty + delta < 0) return "Kirim miqdorini kamaytirib bo'lmaydi: mahsulotning bir qismi ombordan ishlatilgan.";
+            } else if (log.type === 'DIRECT_SALE') {
+                if (productQty - delta < 0) return `Omborda yetarli qoldiq yo'q. Mavjud: ${productQty} ${product.unit}.`;
+            } else if (log.type === 'ISSUE_TECH' || log.type === 'RETURN_TECH') {
+                stockTarget = getTransactionStockTarget(log, product);
+                if (!stockTarget.item) return "Obyekt yoki usta material hisobi topilmadi; operatsiya o'zgartirilmadi.";
+                const heldQty = Number(stockTarget.item.qty) || 0;
+                const returnedQty = Number(stockTarget.item.returnedQty) || 0;
+                if (log.type === 'ISSUE_TECH') {
+                    nextHeldQty = heldQty + delta;
+                    nextIssuedQty = Number(stockTarget.item.issuedQty ?? (heldQty + returnedQty)) + delta;
+                    nextReturnedQty = returnedQty;
+                    nextIssuedValue = Number(stockTarget.item.issuedValue ?? (heldQty + returnedQty) * Number(stockTarget.item.unitPrice || oldPrice)) +
+                        (nextQty * nextPrice - oldQty * oldPrice);
+                    if (productQty - delta < 0) return `Omborda yetarli qoldiq yo'q. Mavjud: ${productQty} ${product.unit}.`;
+                    if (nextHeldQty < 0 || nextIssuedQty < nextReturnedQty || nextIssuedQty < 0) {
+                        return "Bu mahsulotning bir qismi obyekt/usta tomonidan ishlatilgan yoki qaytarilgan; miqdorni bunchalik kamaytirib bo'lmaydi.";
+                    }
+                } else {
+                    nextHeldQty = heldQty - delta;
+                    nextReturnedQty = returnedQty + delta;
+                    if (nextHeldQty < 0 || nextReturnedQty < 0) return "Obyekt yoki usta qo'lida qaytarish uchun yetarli mahsulot yo'q.";
+                    if (productQty + delta < 0) return `Omborda yetarli qoldiq yo'q. Mavjud: ${productQty} ${product.unit}.`;
+                }
+            } else {
+                return "Bu operatsiya turini tahrirlab bo'lmaydi.";
+            }
+
+            if (log.type === 'IN') {
+                product.qty = productQty + delta;
+                product.buyPrice = nextPrice;
+                log.target = nextTarget;
+            } else if (log.type === 'DIRECT_SALE') {
+                product.qty = productQty - delta;
+                log.target = nextTarget;
+            } else if (log.type === 'ISSUE_TECH') {
+                product.qty = productQty - delta;
+                stockTarget.item.qty = nextHeldQty;
+                stockTarget.item.issuedQty = nextIssuedQty;
+                stockTarget.item.returnedQty = nextReturnedQty;
+                stockTarget.item.issuedValue = nextIssuedValue;
+                stockTarget.item.unitPrice = nextIssuedQty > 0 ? nextIssuedValue / nextIssuedQty : nextPrice;
+            } else {
+                product.qty = productQty + delta;
+                stockTarget.item.qty = nextHeldQty;
+                stockTarget.item.returnedQty = nextReturnedQty;
+            }
+            return '';
+        }
+
+        function openTransactionEdit(logId) {
+            const log = auditLogs.find(item => String(item.id) === String(logId));
+            if (!log) {
+                showToast("Operatsiya topilmadi.", "error");
+                return;
+            }
+            if (!['IN', 'ISSUE_TECH', 'DIRECT_SALE', 'RETURN_TECH'].includes(log.type)) {
+                showToast("Bu operatsiya turini tahrirlab bo'lmaydi.", "error");
+                return;
+            }
+            if (!products.some(product => String(product.id) === String(log.productId) ||
+                product.name.trim().toLowerCase() === String(log.productName || '').trim().toLowerCase())) {
+                showToast("Operatsiyaga tegishli mahsulot omborda topilmadi.", "error");
+                return;
+            }
+            document.getElementById('transaction-edit-id').value = String(log.id);
+            document.getElementById('transaction-edit-product').textContent = `${log.productName} (${log.unit})`;
+            document.getElementById('transaction-edit-date').value = log.date || '';
+            document.getElementById('transaction-edit-qty').value = log.qty;
+            const transactionProduct = products.find(product => String(product.id) === String(log.productId) ||
+                product.name.trim().toLowerCase() === String(log.productName || '').trim().toLowerCase());
+            const fallbackPrice = log.type === 'IN' ? transactionProduct.buyPrice : transactionProduct.sellPrice;
+            document.getElementById('transaction-edit-price').value = log.unitPrice || fallbackPrice || '';
+            const targetInput = document.getElementById('transaction-edit-target');
+            const targetCanChange = log.type === 'IN' || log.type === 'DIRECT_SALE';
+            targetInput.value = log.target || '';
+            targetInput.disabled = !targetCanChange;
+            document.getElementById('transaction-edit-target-note').classList.toggle('hidden', targetCanChange);
+            openModal('transaction-edit-modal');
+        }
+
+        function saveTransactionEdit(event) {
+            event.preventDefault();
+            const log = auditLogs.find(item => String(item.id) === document.getElementById('transaction-edit-id').value);
+            if (!log) {
+                showToast("Tahrirlanayotgan operatsiya topilmadi.", "error");
+                closeModal('transaction-edit-modal');
+                return;
+            }
+            const nextQty = Number(document.getElementById('transaction-edit-qty').value);
+            const nextPrice = Number(document.getElementById('transaction-edit-price').value);
+            const nextDate = document.getElementById('transaction-edit-date').value;
+            const nextTarget = document.getElementById('transaction-edit-target').value.trim();
+            if (!nextDate || !nextTarget || !Number.isFinite(nextQty) || nextQty <= 0 || !Number.isFinite(nextPrice) || nextPrice <= 0) {
+                showToast("Sana, miqdor, narx va izohni to'g'ri kiriting.", "error");
+                return;
+            }
+            const error = adjustTransactionStock(log, nextQty, nextPrice, nextTarget);
+            if (error) {
+                showToast(error, "error");
+                return;
+            }
+            log.date = nextDate;
+            log.qty = nextQty;
+            log.unitPrice = nextPrice;
+            log.totalValue = nextQty * nextPrice;
+            log.byUser = currentUser.fullName;
+            closeModal('transaction-edit-modal');
+            saveAllData();
+            refreshUI();
+            showToast("Ombor operatsiyasi tahrirlandi.", "success");
         }
 
         function jumpToInbound(prodId) {
@@ -14438,6 +14630,7 @@
         function openCashForm(type, category = 'GENERAL') {
             const form = document.querySelector('#cash-form-card form');
             form.reset();
+            cashOperationEditingId = null;
             document.getElementById('cash-type').value = type;
             document.getElementById('cash-category').value = category;
             document.getElementById('cash-date').value = new Date().toISOString().split('T')[0];
@@ -14468,6 +14661,21 @@
             const card = document.getElementById('cash-form-card');
             card.classList.remove('hidden');
             card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function openCashEdit(id) {
+            const operation = cashOperations.find(item => item.id === id);
+            if (!operation) {
+                showToast("Kassa operatsiyasi topilmadi.", "error");
+                return;
+            }
+            openCashForm(operation.type, operation.category || 'GENERAL');
+            cashOperationEditingId = operation.id;
+            document.getElementById('cash-date').value = operation.date;
+            document.getElementById('cash-amount').value = (operation.amountMinor / 100).toFixed(2);
+            document.getElementById('cash-description').value = operation.description;
+            if (operation.objectId) document.getElementById('cash-object').value = operation.objectId;
+            document.getElementById('cash-form-title').textContent = `Kassa operatsiyasini tahrirlash — ${operation.objectName || operation.description}`;
         }
 
         function submitCashOperation(event) {
@@ -14507,10 +14715,25 @@
             }
             let id = String(Date.now());
             while (cashOperations.some(operation => operation.id === id)) id += '0';
-            cashOperations.push({
+            const updatedOperation = {
                 id, type, category, date, amountMinor, description, byUser: currentUser.fullName,
                 ...(objectId ? { objectId, objectName } : {})
-            });
+            };
+            const nextCashOperations = cashOperationEditingId
+                ? cashOperations.map(operation => operation.id === cashOperationEditingId
+                    ? { ...updatedOperation, id: cashOperationEditingId }
+                    : operation)
+                : [...cashOperations, updatedOperation];
+            if (cashOperationEditingId && !cashOperations.some(operation => operation.id === cashOperationEditingId)) {
+                showToast("Tahrirlanayotgan kassa operatsiyasi topilmadi.", "error");
+                return;
+            }
+            if (!validCashOperations(nextCashOperations)) {
+                showToast("O'zgarish kassadagi qoldiqni manfiy qiladi yoki ma'lumotlar noto'g'ri.", "error");
+                return;
+            }
+            cashOperations = nextCashOperations;
+            cashOperationEditingId = null;
             saveAllData();
             event.target.reset();
             document.getElementById('cash-form-card').classList.add('hidden');
@@ -14569,7 +14792,10 @@
                         <td class="py-3 px-4">${escapeHtml(operation.description)}</td>
                         <td class="py-3 px-4 text-right font-semibold whitespace-nowrap">${formatCash(operation.amountMinor)}</td>
                         <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(operation.byUser)}</td>
-                        <td class="py-3 px-4 text-right"><button type="button" data-id="${escapeHtml(operation.id)}" onclick="deleteCashOperation(this.dataset.id)" class="px-2 py-1.5 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg" title="Operatsiyani o'chirish"><i class="fa-solid fa-trash text-xs"></i></button></td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <button type="button" data-id="${escapeHtml(operation.id)}" onclick="openCashEdit(this.dataset.id)" class="px-2 py-1.5 text-amber-700 hover:bg-amber-50 border border-amber-200 rounded-lg" title="Tahrirlash"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button type="button" data-id="${escapeHtml(operation.id)}" onclick="deleteCashOperation(this.dataset.id)" class="px-2 py-1.5 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg" title="Operatsiyani o'chirish"><i class="fa-solid fa-trash text-xs"></i></button>
+                        </td>
                     </tr>`).join('')
                 : `<tr><td colspan="7" class="py-6 px-4 text-center text-slate-400">${search || filteredObject ? 'Tanlangan qidiruv bo‘yicha operatsiya topilmadi.' : 'Hozircha kassa operatsiyalari yo‘q.'}</td></tr>`;
         }
@@ -14580,9 +14806,9 @@
                 showToast("Kassa operatsiyasi topilmadi.", "error");
                 return;
             }
-            const totals = cashTotals();
-            if (operation.type === 'IN' && totals.income - totals.expense < operation.amountMinor) {
-                showToast("Bu kirimni o'chirib bo'lmaydi: kassa qoldig'i manfiy bo'lib qoladi.", "error");
+            const nextCashOperations = cashOperations.filter(item => item.id !== id);
+            if (!validCashOperations(nextCashOperations)) {
+                showToast("Bu operatsiyani o'chirish kassadagi qoldiqni manfiy qiladi.", "error");
                 return;
             }
             if (!window.confirm("Kassa operatsiyasi o'chirilsinmi? Qoldiq qayta hisoblanadi.")) return;
@@ -14721,6 +14947,11 @@
                                 <i class="fa-solid fa-file-lines mr-1"></i> Ob'ekt dalolatnomasi
                             </button>
                             ${!isClosed ? `
+                                <button onclick="startObjectMaterialIssue('${escapeHtml(obj.id)}')" class="w-full mb-2 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-xl transition">
+                                    <i class="fa-solid fa-plus mr-1"></i> Material qo'shish
+                                </button>
+                            ` : ''}
+                            ${!isClosed ? `
                                 <button onclick="closeServiceObject('${obj.id}')" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">
                                     <i class="fa-solid fa-check-double mr-1"></i> Ob'ektni Yopish (Hisobni Yakunlash)
                                 </button>
@@ -14729,6 +14960,23 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function startObjectMaterialIssue(objectId) {
+            const object = serviceObjects.find(item => String(item.id) === String(objectId) && item.status === 'ACTIVE');
+            if (!object) {
+                showToast("Faol servis obyekti topilmadi.", "error");
+                return;
+            }
+            switchTab('outbound');
+            toggleOperationForm('outbound');
+            document.querySelector('input[name="op-out-mode"][value="ISSUE_TECH"]').checked = true;
+            document.querySelector('input[name="op-out-target"][value="OBJECT"]').checked = true;
+            toggleOutTargetField();
+            document.getElementById('op-out-object').value = String(object.id);
+            const firstRow = document.querySelector('#op-out-items .op-item-row');
+            firstRow?.querySelector('.op-item-product')?.focus();
+            showToast(`“${object.title}” uchun material tanlang.`, "info");
         }
 
         // --- 10. BARCODE GENERATOR ---
@@ -14942,54 +15190,16 @@
 
         function deleteTransactionLog(logId) {
             const log = auditLogs.find(item => item.id === logId);
-            if (!log) return;
-            if (!window.confirm(`“${log.productName}” mahsulotidagi ${log.qty} ${log.unit} operatsiyasini o'chirmoqchimisiz? Ombor qoldig'i ham qayta hisoblanadi.`)) return;
-
-            const product = products.find(item =>
-                item.id === log.productId ||
-                item.name.trim().toLowerCase() === String(log.productName || '').trim().toLowerCase()
-            );
-
-            if (log.type === 'IN' && product) {
-                product.qty = Math.max(0, (Number(product.qty) || 0) - (Number(log.qty) || 0));
-            } else if (log.type === 'DIRECT_SALE' && product) {
-                product.qty = (Number(product.qty) || 0) + (Number(log.qty) || 0);
-            } else if (log.type === 'ISSUE_TECH' && product) {
-                product.qty = (Number(product.qty) || 0) + (Number(log.qty) || 0);
-                const target = String(log.target || '');
-                if (target.startsWith('Usta: ')) {
-                    const techName = target.replace('Usta: ', '').trim();
-                    const techStock = technicianMaterials.find(item => item.techName === techName);
-                    const item = techStock?.items.find(item => item.productId === product.id || item.name === product.name);
-                    if (item) {
-                        item.qty = Math.max(0, item.qty - (Number(log.qty) || 0));
-                        item.returnedQty = (Number(item.returnedQty) || 0) + (Number(log.qty) || 0);
-                    }
-                } else {
-                    const objectTitle = target.includes(' (') ? target.slice(0, target.lastIndexOf(' (')) : target;
-                    const obj = serviceObjects.find(item => item.title === objectTitle);
-                    const item = obj?.items.find(item => item.productId === product.id || item.name === product.name);
-                    if (item) {
-                        item.qty = Math.max(0, item.qty - (Number(log.qty) || 0));
-                        item.returnedQty = (Number(item.returnedQty) || 0) + (Number(log.qty) || 0);
-                    }
-                }
-            } else if (log.type === 'RETURN_TECH' && product) {
-                product.qty = Math.max(0, (Number(product.qty) || 0) - (Number(log.qty) || 0));
-                const target = String(log.target || '');
-                if (target.startsWith('Usta: ')) {
-                    const techName = target.replace('Usta: ', '').trim();
-                    const techStock = technicianMaterials.find(item => item.techName === techName);
-                    const item = techStock?.items.find(item => item.productId === product.id || item.name === product.name);
-                    if (item) item.qty = (Number(item.qty) || 0) + (Number(log.qty) || 0);
-                } else {
-                    const objectTitle = target.includes(' (') ? target.slice(0, target.lastIndexOf(' (')) : target;
-                    const obj = serviceObjects.find(item => item.title === objectTitle);
-                    const item = obj?.items.find(item => item.productId === product.id || item.name === product.name);
-                    if (item) item.qty = (Number(item.qty) || 0) + (Number(log.qty) || 0);
-                }
+            if (!log) {
+                showToast("Operatsiya topilmadi.", "error");
+                return;
             }
-
+            if (!window.confirm(`“${log.productName}” mahsulotidagi ${log.qty} ${log.unit} operatsiyasini o'chirmoqchimisiz? Ombor qoldig'i ham qayta hisoblanadi.`)) return;
+            const error = adjustTransactionStock(log, 0, Number.isFinite(Number(log.unitPrice)) ? Number(log.unitPrice) : 0, log.target, true);
+            if (error) {
+                showToast(error, "error");
+                return;
+            }
             auditLogs = auditLogs.filter(item => item.id !== logId);
             saveAllData();
             refreshUI();
