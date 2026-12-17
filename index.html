@@ -1213,7 +1213,8 @@
                 <h3 class="font-bold text-base text-slate-900">Yangi Dom Ochish</h3>
                 <button onclick="closeModal('object-modal')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-            <form onsubmit="saveNewObject(event)" class="p-6 space-y-4">
+            <form onsubmit="saveObjectForm(event)" class="p-6 space-y-4">
+                <input type="hidden" id="obj-edit-id">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Dom / Ob'ekt manzili *</label>
                     <input type="text" id="obj-title" required placeholder="Masalan: Mirzo Ulug'bek 45-uy (Kottej)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
@@ -1226,9 +1227,13 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Ish turi / Izoh *</label>
                     <input type="text" id="obj-desc" required placeholder="Issiq pol va kotyol montaji" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                 </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Obyekt sanasi *</label>
+                    <input type="date" id="obj-created-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
                 <div class="pt-2 flex justify-end gap-2">
                     <button type="button" onclick="closeModal('object-modal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Bekor qilish</button>
-                    <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl">Domni Ochish</button>
+                    <button id="obj-save-button" type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl">Domni Ochish</button>
                 </div>
             </form>
         </div>
@@ -14860,25 +14865,128 @@
 
         // --- 9. SERVICE OBJECTS & TECHNICIANS ---
         function openNewObjectModal() {
+            document.getElementById('obj-edit-id').value = '';
+            document.querySelector('#object-modal h3').textContent = 'Yangi Dom Ochish';
+            document.getElementById('obj-save-button').textContent = 'Domni Ochish';
+            document.querySelector('#object-modal form').reset();
+            document.getElementById('obj-created-date').value = new Date().toISOString().split('T')[0];
             openModal('object-modal');
         }
 
-        function saveNewObject(e) {
+        function editServiceObject(objectId) {
+            const object = serviceObjects.find(item => String(item.id) === String(objectId));
+            if (!object) {
+                showToast("Tahrirlanadigan obyekt topilmadi.", "error");
+                return;
+            }
+            document.getElementById('obj-edit-id').value = String(object.id);
+            document.querySelector('#object-modal h3').textContent = 'Obyekt ma’lumotlarini tahrirlash';
+            document.getElementById('obj-save-button').textContent = 'O‘zgarishni saqlash';
+            document.getElementById('obj-title').value = object.title || '';
+            document.getElementById('obj-tech').value = object.techName || '';
+            document.getElementById('obj-desc').value = object.desc || '';
+            document.getElementById('obj-created-date').value = object.createdAt || '';
+            openModal('object-modal');
+        }
+
+        function saveObjectForm(e) {
             e.preventDefault();
-            serviceObjects.unshift({
-                id: 'obj' + Date.now(),
-                title: document.getElementById('obj-title').value.trim(),
-                techName: document.getElementById('obj-tech').value,
-                desc: document.getElementById('obj-desc').value.trim(),
-                status: 'ACTIVE',
-                createdAt: new Date().toISOString().split('T')[0],
-                items: []
-            });
+            const objectId = document.getElementById('obj-edit-id').value;
+            const title = document.getElementById('obj-title').value.trim();
+            const techName = document.getElementById('obj-tech').value;
+            const desc = document.getElementById('obj-desc').value.trim();
+            const createdAt = document.getElementById('obj-created-date').value;
+            if (!title || !techName || !desc || !createdAt) {
+                showToast("Obyektning majburiy maydonlarini to'ldiring.", "error");
+                return;
+            }
+            const duplicate = serviceObjects.some(item =>
+                String(item.id) !== objectId &&
+                item.title.trim().toLowerCase() === title.toLowerCase() &&
+                item.techName === techName
+            );
+            if (duplicate) {
+                showToast("Shu nom va mas'ul ustaga ega obyekt mavjud.", "error");
+                return;
+            }
+            if (objectId) {
+                const object = serviceObjects.find(item => String(item.id) === objectId);
+                if (!object) {
+                    showToast("Tahrirlanayotgan obyekt topilmadi.", "error");
+                    return;
+                }
+                const oldTarget = `${object.title} (${object.techName})`;
+                const newTarget = `${title} (${techName})`;
+                object.title = title;
+                object.techName = techName;
+                object.desc = desc;
+                object.createdAt = createdAt;
+                if (oldTarget !== newTarget) {
+                    auditLogs.forEach(log => {
+                        if ((log.type === 'ISSUE_TECH' || log.type === 'RETURN_TECH') && log.target === oldTarget) {
+                            log.target = newTarget;
+                        }
+                    });
+                    cashOperations.forEach(operation => {
+                        if (String(operation.objectId || '') === objectId) operation.objectName = title;
+                    });
+                }
+                showToast("Obyekt ma'lumotlari yangilandi.", "success");
+            } else {
+                serviceObjects.unshift({
+                    id: 'obj' + Date.now(),
+                    title,
+                    techName,
+                    desc,
+                    status: 'ACTIVE',
+                    createdAt,
+                    items: []
+                });
+                showToast("Yangi servis ob'ekti ochildi!", "success");
+            }
             saveAllData();
             e.target.reset();
+            document.getElementById('obj-edit-id').value = '';
             closeModal('object-modal');
             refreshUI();
-            showToast("Yangi servis ob'ekti ochildi!", "success");
+        }
+
+        function reopenServiceObject(objectId) {
+            const object = serviceObjects.find(item => String(item.id) === String(objectId));
+            if (!object) {
+                showToast("Obyekt topilmadi.", "error");
+                return;
+            }
+            if (object.status !== 'CLOSED') {
+                showToast("Bu obyekt allaqachon ochiq.", "info");
+                return;
+            }
+            object.status = 'ACTIVE';
+            saveAllData();
+            refreshUI();
+            showToast(`"${object.title}" obyekti qayta ochildi.`, "success");
+        }
+
+        function deleteServiceObject(objectId) {
+            const object = serviceObjects.find(item => String(item.id) === String(objectId));
+            if (!object) {
+                showToast("O'chiriladigan obyekt topilmadi.", "error");
+                return;
+            }
+            if (object.status !== 'CLOSED') {
+                showToast("Faqat yopilgan obyektni o'chirish mumkin.", "error");
+                return;
+            }
+            const remainingItems = (object.items || []).filter(item => Number(item.qty) > 0);
+            if (remainingItems.length) {
+                showToast("Obyekt qoldig'ida material bor. Avval materiallarni qaytaring.", "error");
+                return;
+            }
+            if (!window.confirm(`"${object.title}" yopilgan obyektini ro'yxatdan o'chirasizmi? Tarixiy kirim-chiqim va kassa yozuvlari saqlanadi.`)) return;
+            serviceObjects = serviceObjects.filter(item => String(item.id) !== String(objectId));
+            saveAllData();
+            refreshUI();
+            showToast("Yopilgan obyekt o'chirildi. Tarixiy operatsiyalar saqlandi.", "success");
         }
 
         function closeServiceObject(objId) {
@@ -15006,9 +15114,20 @@
                             <button onclick="printObjectAct('${escapeHtml(obj.id)}')" class="w-full mb-2 py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold rounded-xl transition">
                                 <i class="fa-solid fa-file-lines mr-1"></i> Ob'ekt dalolatnomasi
                             </button>
+                            <button type="button" onclick="editServiceObject('${escapeHtml(obj.id)}')" class="w-full mb-2 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold rounded-xl transition">
+                                <i class="fa-solid fa-pen mr-1"></i> Obyektni tahrirlash
+                            </button>
                             ${!isClosed ? `
                                 <button onclick="startObjectMaterialIssue('${escapeHtml(obj.id)}')" class="w-full mb-2 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-xl transition">
                                     <i class="fa-solid fa-plus mr-1"></i> Material qo'shish
+                                </button>
+                            ` : ''}
+                            ${isClosed ? `
+                                <button type="button" onclick="reopenServiceObject('${escapeHtml(obj.id)}')" class="w-full mb-2 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-xl transition">
+                                    <i class="fa-solid fa-folder-open mr-1"></i> Obyektni qayta ochish
+                                </button>
+                                <button type="button" onclick="deleteServiceObject('${escapeHtml(obj.id)}')" class="w-full mb-2 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition">
+                                    <i class="fa-solid fa-trash mr-1"></i> Yopilgan obyektni o'chirish
                                 </button>
                             ` : ''}
                             ${!isClosed ? `
